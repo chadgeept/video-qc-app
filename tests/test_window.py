@@ -19,6 +19,7 @@ from PySide6.QtGui import QDropEvent, QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QPushButton
 
+from video_qc import batch
 from video_qc.checks.black import check_black
 from video_qc.checks.silence import check_silence
 from video_qc.compare import fixed
@@ -30,7 +31,7 @@ from video_qc.media.probe import AudioInfo, MediaInfo
 from video_qc.media.sound import SoundScan
 from video_qc.media.preview import grab_still, read_wave
 from video_qc.scan import Report
-from video_qc.ui import wording
+from video_qc.ui import wording, worker
 from video_qc.ui.app import make_app
 from video_qc.ui.help import HelpWindow
 from video_qc.ui.main_window import MainWindow
@@ -45,6 +46,7 @@ def window():
     make_app()
     made = MainWindow()
     made.review.player.volume = 0.0
+    made.ask_about_list = lambda: "discard"  # a real question would wait for a click
     yield made
     made.close()
 
@@ -104,6 +106,76 @@ def test_a_file_that_is_not_a_video(window, tmp_path):
     wait_for_result(window)
     assert window.pages.currentWidget() is window.error
     assert "not a video file" in window.error.words.text()
+
+
+def test_an_unexpected_error_is_said_in_plain_words(window, tmp_path, monkeypatch, capfd):
+    def fail(*args):
+        raise RuntimeError("surprise in C:/Users/someone")
+    monkeypatch.setattr(worker, "check_video", fail)
+    window.check(str(tmp_path / "a.mp4"))
+    wait_for_result(window)
+    assert window.pages.currentWidget() is window.error
+    assert window.error.words.text() == batch.UNEXPECTED
+    assert "surprise" in capfd.readouterr().err  # for whoever runs it from a terminal
+
+
+def test_results_that_can_not_be_shown_do_not_leave_it_checking(
+        window, tmp_path, monkeypatch):
+    def fail(*args, **more):
+        raise RuntimeError("surprise")
+    monkeypatch.setattr(window.review, "show_report", fail)
+    window.check(make_clip(tmp_path / "a.mp4"))
+    wait_for_result(window)
+    assert window.pages.currentWidget() is window.error
+    assert window.error.words.text() == batch.UNEXPECTED
+    assert window.last is None  # nothing to open again
+
+
+def test_a_video_with_less_than_one_frame_a_second_can_be_shown(window):
+    # A slide show saved as a video. Counting frames within a second can't work.
+    slow = MediaInfo(Path("slides.mp4"), 1920, 1080, Fraction(1, 4), False, 60.0,
+                     "h264", None, ())
+    flash = Finding("Black", "gap", Outcome.REVIEW, "", Section(3, 4, 12.0, 16.0))
+    window.review.show_report(Report(slow, (flash,)))
+    words = words_on(window.review)
+    assert "0:12" in words
+    assert "in your editor" not in words  # no timecode, as it would be wrong
+
+
+def test_choosing_the_same_file_again_compares_it_like_dropping_does(
+        window, tmp_path, monkeypatch):
+    video = make_clip(tmp_path / "film.mp4", "eq(n,45)")
+    window.check(video)
+    wait_for_result(window)
+    first = window.last
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a: (video, ""))
+    window.go_to_start()
+    window.start.choose.click()  # exported again over the old file
+    wait_for_result(window)
+    assert window.last_before is first
+    assert "There was 1 last time." in words_on(window.review)
+
+
+def test_enter_opens_a_problem_from_the_list(window, tmp_path):
+    window.check(make_clip(tmp_path / "a.mp4", "eq(n,45)"))
+    wait_for_result(window)
+    issue = window.review.issues[0]
+    pressed = []
+    issue.row.clicked.connect(lambda: pressed.append(True))
+    issue.row.setFocus()
+    QTest.keyClick(issue.row, Qt.Key.Key_Return)
+    assert pressed == [True]
+
+
+def test_details_do_not_say_mono_matches_when_stereo_was_asked_for(window):
+    info = MediaInfo(Path("clip.mp4"), 1920, 1080, Fraction(30), False, 60.0, "h264",
+                     None, (AudioInfo("aac", 1, 48000),))
+    rules = Assignment("Film", ExpectedSpecs(needs_sound=True, channels=2, longest=90))
+    window.review.show_report(
+        Report(info, (), rules, tuple(compare_specs(info, rules.expected))))
+    assert "Mono, 48 kHz, matches the assignment" not in words_on(window.review)
+    assert any(b.text() == "Video details (1 matches the assignment)"
+               for b in window.review.findChildren(QPushButton))
 
 
 def test_cancel_goes_back_to_the_start(window, tmp_path):

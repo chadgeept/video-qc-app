@@ -447,6 +447,8 @@ def _details(report: Report) -> QWidget:
     grid.setHorizontalSpacing(20)
     grid.setColumnStretch(1, 1)
     matches = {name for name, _ in map(wording.describe_met, report.met)}
+    # "Sound" covers two rules. Having sound doesn't make mono match stereo.
+    matches -= {wording.details_row(result) for result in report.unmet}
     rows = wording.details(report.info, report.measured)
     matching = sum(name in matches for name, _ in rows)
     for number, (name, value) in enumerate(rows):

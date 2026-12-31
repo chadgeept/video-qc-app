@@ -53,6 +53,8 @@ def check_loudness(scan: SoundScan) -> list[Finding]:
     if scan.average < QUIET_VIDEO:
         return [Finding(NAME, "all_quiet", Outcome.REVIEW,
                         "the whole video is very quiet")]
+    if not any(level > NOTHING for level in scan.loudness):
+        return []  # no part of it could be measured, so there is nothing to compare
     smooth = _smooth(scan.loudness)
     usual = _usual(scan.loudness)
     distorted = _stretches([peak >= TOP for peak in scan.peaks], SHORTEST_AT_TOP)

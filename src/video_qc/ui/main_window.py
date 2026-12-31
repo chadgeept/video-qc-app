@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QFileDialog, QHBoxLayout, QMainWindow, QMenu, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from video_qc.batch import VIDEO_ENDINGS
+from video_qc.batch import VIDEO_ENDINGS, explain_unexpected
 from video_qc.core.assignment import (
     FILE_ENDING, Assignment, AssignmentError, load_assignment, save_assignment,
 )
@@ -24,6 +24,7 @@ from video_qc.ui.previews import Previews
 from video_qc.ui.review_page import ReviewPage
 from video_qc.ui.saved_report import make_page
 from video_qc.ui.start_page import StartPage
+from video_qc.ui.unsaved import ask_about_list
 from video_qc.ui.widgets import button, logo_mark, set_look, show_file_name, text
 from video_qc.ui.worker import BatchWorker, CheckWorker
 
@@ -80,6 +81,7 @@ class MainWindow(QMainWindow):
         self.list_name = ""  # the folder that was checked, if it was only one
         self.compare_with: Report | None = None  # while asking for a new version
         self.before: Report | None = None  # what the running check is compared with
+        self.ask_about_list = lambda: ask_about_list(self)  # tests answer for it
 
         self.previews = Previews(self)
         self.bar = TopBar(self.go_to_start, self.open_help)
@@ -218,7 +220,7 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(
             self, "Choose a video", "", f"{VIDEO_FILES};;All files (*)")
         if path:
-            self.check(path, before=self.compare_with)
+            self.open_file(path)  # the same as dropping it on the window
 
     def choose_folder(self) -> None:
         path = QFileDialog.getExistingDirectory(self, "Choose a folder of videos")
@@ -315,11 +317,20 @@ class MainWindow(QMainWindow):
             self.open_last()
 
     def _succeeded(self, report: Report) -> None:
+        was = self.last, self.last_before, self.last_was_many
         self.last_was_many = False
         self.last, self.last_before = report, self.before
         self.compare_with = None
+        path = self.worker.path
         self._finish()
-        self.open_last()
+        try:
+            self.open_last()
+        except Exception as error:  # never leave the window saying "Checking"
+            self.last, self.last_before, self.last_was_many = was
+            self.previews.stop()
+            self.error.show_error(explain_unexpected(error))
+            self.show_page(self.error, path)
+            self.error.again.setFocus()
         self.check_finished.emit()
 
     def _changed(self, report: Report) -> None:
@@ -356,14 +367,12 @@ class MainWindow(QMainWindow):
 
     def check_many(self, places: list[str]) -> None:
         """Check several files, or every video in some folders."""
-        if self._is_busy():
+        if self._is_busy() or not self._list_can_go():
             return
         self.previews.stop()
         self.compare_with = None
-        folder = Path(places[0])
-        self.list_name = folder.name if len(places) == 1 and folder.is_dir() else ""
         self.many = BatchWorker(places, self, self.assignment)
-        self.many.found.connect(self.batch.show_videos)
+        self.many.found.connect(self._found)
         self.many.progress.connect(self.batch.show_progress)
         self.many.checked.connect(self.batch.show_result)
         self.many.finished.connect(self._many_finished)
@@ -371,6 +380,21 @@ class MainWindow(QMainWindow):
         self.show_page(self.batch)
         self.batch.stop.setFocus()
         self.many.start()
+
+    def _found(self, videos: list) -> None:
+        if not videos:
+            return  # the last list stays
+        places = self.many.places
+        folder = Path(places[0])
+        self.list_name = folder.name if len(places) == 1 and folder.is_dir() else ""
+        self.batch.show_videos(videos)
+
+    def _list_can_go(self) -> bool:
+        """Offer to save a list before it is lost. False means: keep everything."""
+        if self.batch.checked == 0 or self.batch.saved:
+            return True
+        answer = self.ask_about_list()
+        return self.save_report() if answer == "save" else answer == "discard"
 
     def stop_many(self) -> None:
         if self.many is not None:
@@ -384,7 +408,7 @@ class MainWindow(QMainWindow):
         self.show_page(self.review, report.info.path)
         self.review.play.setFocus()
 
-    def save_report(self) -> None:
+    def save_report(self) -> bool:
         """Save the list as a web page, and open it so it can be printed."""
         name = _file_name(
             f"{self._report_title().replace(':', '')} {date.today()}", ".html")
@@ -394,6 +418,8 @@ class MainWindow(QMainWindow):
             self, "Save the report", str(Path(documents, name)), "Web page (*.html)")
         if path and self.write_report(Path(path)):
             QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+            return True
+        return False
 
     def write_report(self, path: Path) -> bool:
         """Save the list, say so, and return whether it worked."""
@@ -406,6 +432,7 @@ class MainWindow(QMainWindow):
                 "The report could not be saved there. Try a different folder.")
             return False
         self.batch.words.setText(f"Saved as {path.name}.")
+        self.batch.saved = True
         return True
 
     def _report_title(self) -> str:
@@ -417,13 +444,16 @@ class MainWindow(QMainWindow):
         self.batch.focus_row()
 
     def _many_finished(self) -> None:
-        stopped = self.many.should_stop()
+        stopped, found = self.many.should_stop(), self.many.found_any
         self.many.deleteLater()
         self.many = None
         # Someone may be looking at one of the videos. Don't take them away from it.
         reading = self.pages.currentWidget() is self.review
-        self.last_was_many = self.batch.checked > 0
-        if self.last_was_many:
+        if found:
+            self.last_was_many = self.batch.checked > 0
+        else:
+            self.batch.restore()  # the list from before, if there was one
+        if found and self.last_was_many:
             self.batch.end()
             if reading:
                 self.show_page(self.review, self.review.path)
@@ -442,6 +472,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:
         """Stop anything that is still running before the window closes."""
+        if not self._list_can_go():
+            event.ignore()
+            return
         for worker in (self.worker, self.many):
             if worker is not None:
                 worker.stop()

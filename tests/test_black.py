@@ -228,3 +228,8 @@ def test_command_line_scan(tmp_path, capsys):
 ])
 def test_timecode(frame, rate, expected):
     assert timecode(frame, rate) == expected
+
+
+def test_timecode_never_divides_by_nothing():
+    # A slide show saved at one frame every four seconds.
+    assert timecode(3, Fraction(1, 4)) == "00:00:03:00"

@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (
     QButtonGroup, QFrame, QHBoxLayout, QProgressBar, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from video_qc.batch import Result
+from video_qc.batch import Result, explain_unexpected
 from video_qc.ui import wording
 from video_qc.ui.widgets import (
     FileName, Mark, Row, button, set_look, set_tone, text, tone_text,
@@ -59,6 +59,7 @@ class BatchPage(QWidget):
         self.paths: list[Path] = []
         self.results: list[Result | None] = []
         self.opened: VideoRow | None = None  # the last one someone looked at
+        self.saved = False  # as a report, the way the list is now
 
         self.title = text(name="title")
         self.words = text(name="soft")
@@ -117,8 +118,13 @@ class BatchPage(QWidget):
         return sum(result is not None for result in self.results)
 
     def begin(self) -> None:
-        """Get ready, while the videos are still being found."""
-        self.show_videos([])
+        """Get ready, while the videos are still being found.
+
+        The last list is only put out of sight. It is replaced once there are videos
+        to show, so that a folder without any can't wipe a whole class.
+        """
+        if self.rows:
+            self.scroll.widget().hide()
         self.title.setText("Looking for videos")
         self.words.setText("")
         self.bar.setRange(0, 0)
@@ -132,6 +138,7 @@ class BatchPage(QWidget):
         self.paths = [path for path, _ in videos]
         self.results = [None] * len(videos)
         self.opened = None
+        self.saved = False
         self.rows = [VideoRow(name, self._pick) for _, name in videos]
         content = QWidget()
         content.setObjectName("list")
@@ -156,13 +163,19 @@ class BatchPage(QWidget):
         self.bar.setValue(int((number + fraction) / len(self.rows) * STEPS))
 
     def show_result(self, number: int, result: Result) -> None:
+        try:
+            words = wording.batch_result(result)
+        except Exception as error:  # one video must not leave the list waiting
+            result = explain_unexpected(error)
+            words = wording.batch_result(result)
         self.results[number] = result
         row = self.rows[number]
-        row.say(*wording.batch_result(result))
+        row.say(*words)
         row.setEnabled(not isinstance(result, str))
 
     def change(self, report: Result) -> None:
         """The video that is open has something dismissed or put back."""
+        self.saved = False  # a report saved before this no longer says the same
         self.show_result(self.rows.index(self.opened), report)
         if not self.stop.isVisibleTo(self):  # they have all been checked
             self._sum_up()
@@ -175,6 +188,12 @@ class BatchPage(QWidget):
         self.stop.hide()
         self.save.show()
         self._sum_up()
+
+    def restore(self) -> None:
+        """No new list came after all, so show the last one again."""
+        if self.rows:
+            self.scroll.widget().show()
+            self.end()
 
     def _sum_up(self) -> None:
         levels = [row.level for row, result in zip(self.rows, self.results)

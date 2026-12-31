@@ -9,7 +9,7 @@ def timecode(frame: int, rate: Fraction) -> str:
     29.97 and 59.94 use drop-frame timecode, shown with a semicolon, which
     skips some frame numbers so that the timecode keeps up with the clock.
     """
-    per_second = round(rate)
+    per_second = max(round(rate), 1)  # a slide show can have less than 1 a second
     drop = rate in (Fraction(30000, 1001), Fraction(60000, 1001))
     if drop:
         skipped = per_second // 15  # 2 numbers a minute at 29.97, 4 at 59.94

@@ -467,6 +467,11 @@ def describe_met(result: SpecResult) -> tuple[str, str]:
     return SPEC_NAMES[result.name], result.actual
 
 
+def details_row(result: SpecResult) -> str:
+    """The row of the video details that shows what this rule is about."""
+    return "Sound" if result.name == "Channels" else SPEC_NAMES.get(result.name, "")
+
+
 def details(info: MediaInfo, measured: Measured = Measured()) -> list[tuple[str, str]]:
     if info.width == info.height:
         shape = "square"
@@ -519,7 +524,7 @@ def _count(number: int, thing: str) -> str:
 
 
 def _timecode(section: Section, info: MediaInfo) -> str:
-    # Timecode needs a steady frame rate.
-    if info.frame_rate is None or info.may_be_variable:
+    # Timecode needs a steady frame rate, and counts the frames within each second.
+    if info.frame_rate is None or info.may_be_variable or info.frame_rate < 1:
         return ""
     return timecode(section.start_frame, info.frame_rate)

@@ -177,3 +177,10 @@ def test_the_command_line_says_what_it_found(tmp_path, capsys):
          "-c:a", "aac", "-b:a", "192k", str(file)], check=True)
     assert main([str(file), "--scan"]) == 1
     assert f"\n{NAME}\n  REVIEW" in capsys.readouterr().out
+
+
+def test_a_video_with_nothing_to_measure_is_left_alone():
+    # FFmpeg can give an average for sound that is too quiet to measure in parts.
+    nothing = scan((-90.0, 10))
+    assert kinds(nothing) == []
+    assert kinds(scan()) == []  # too short for any parts at all

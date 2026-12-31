@@ -4,7 +4,7 @@ from threading import Event
 
 from PySide6.QtCore import QThread, Signal
 
-from video_qc.batch import check_one, find_videos
+from video_qc.batch import check_one, explain_unexpected, find_videos
 from video_qc.core.assignment import Assignment
 from video_qc.media.ffmpeg import Cancelled, MediaError
 from video_qc.scan import check_video
@@ -50,7 +50,7 @@ class CheckWorker(Stoppable):
         except MediaError as error:
             self.failed.emit(str(error))
         except Exception as error:  # never leave the window waiting forever
-            self.failed.emit(f"Something unexpected went wrong: {error}")
+            self.failed.emit(explain_unexpected(error))
         else:
             self.succeeded.emit(report)
 
@@ -67,11 +67,13 @@ class BatchWorker(Stoppable):
         super().__init__(parent)
         self.places = places
         self.assignment = assignment
+        self.found_any = False  # read once it has finished
 
     def run(self) -> None:
         stop = self.should_stop
         try:
             videos = find_videos(self.places, stop)
+            self.found_any = bool(videos)
             self.found.emit(videos)
             for number, (path, _) in enumerate(videos):
                 if stop():

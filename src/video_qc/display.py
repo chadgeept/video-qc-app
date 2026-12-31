@@ -72,7 +72,7 @@ def format_findings(check: str, findings: list[Finding], info: MediaInfo) -> str
 def _place(section: Section, info: MediaInfo) -> str:
     """Where a section starts and how long it is."""
     rate: Fraction | None = info.frame_rate
-    if rate is None or info.may_be_variable:
+    if rate is None or info.may_be_variable or rate < 1:
         # Timecode needs a steady frame rate, so show clock time instead.
         start = format_duration(section.start)
     else:

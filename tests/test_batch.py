@@ -2,7 +2,7 @@
 
 import pytest
 from PySide6.QtCore import QEventLoop, QMimeData, QPointF, Qt, QTimer, QUrl
-from PySide6.QtGui import QDropEvent
+from PySide6.QtGui import QDesktopServices, QDropEvent
 from PySide6.QtWidgets import QApplication, QFileDialog
 
 from test_window import make_clip, wait_for_result, window, words_on  # noqa: F401 (window is a fixture)
@@ -13,6 +13,7 @@ from video_qc.core.specs import ExpectedSpecs
 from video_qc.media.ffmpeg import Cancelled
 from video_qc.scan import Report
 from video_qc.ui import wording
+from video_qc.ui.unsaved import ask_about_list
 
 
 def wait_for_list(window):
@@ -88,6 +89,22 @@ def test_an_unexpected_error_does_not_stop_the_rest(monkeypatch, tmp_path, capsy
     assert "surprise" in capsys.readouterr().err
 
 
+def test_a_result_that_can_not_be_shown_does_not_stay_on_checking(
+        window, tmp_path, monkeypatch):  # noqa: F811
+    real = wording.batch_result
+
+    def fail_once(result):
+        if isinstance(result, Report):
+            raise RuntimeError("surprise")
+        return real(result)
+    monkeypatch.setattr(wording, "batch_result", fail_once)
+    make_clip(tmp_path / "a.mp4")
+    window.check_many([str(tmp_path)])
+    wait_for_list(window)
+    assert rows(window) == {"a.mp4": (real(batch.UNEXPECTED)[0], "fix")}
+    assert not window.batch.rows[0].isEnabled()  # there is nothing to open
+
+
 def test_checks_a_folder_and_says_which_videos_need_a_look(
         window, class_folder, monkeypatch):  # noqa: F811
     monkeypatch.setattr(QFileDialog, "getExistingDirectory",
@@ -161,6 +178,118 @@ def test_a_folder_without_videos_explains_it(window, tmp_path):  # noqa: F811
     wait_for_list(window)
     assert window.pages.currentWidget() is window.error
     assert window.error.title.text() == "There are no videos there"
+
+
+def test_a_folder_without_videos_does_not_wipe_the_last_list(
+        window, class_folder, tmp_path):  # noqa: F811
+    window.check_many([str(class_folder)])
+    wait_for_list(window)
+    before, title = rows(window), window.batch.title.text()
+    empty = tmp_path / "Empty"
+    empty.mkdir()
+    window.check_many([str(empty)])
+    wait_for_list(window)
+    assert window.pages.currentWidget() is window.error
+    window.go_to_start()
+    window.start.last.click()
+    assert window.pages.currentWidget() is window.batch
+    assert (rows(window), window.batch.title.text()) == (before, title)
+    assert not window.batch.save.isHidden()
+    assert window.batch.stop.isHidden()
+    assert window._report_title() == "Video check: Period 3"
+
+
+def other_folder(tmp_path):
+    folder = tmp_path / "Period 4"
+    folder.mkdir()
+    make_clip(folder / "a.mp4")
+    return str(folder)
+
+
+def test_asks_before_a_new_folder_replaces_a_list_that_was_not_saved(
+        window, class_folder, tmp_path):  # noqa: F811
+    window.check_many([str(class_folder)])
+    wait_for_list(window)
+    asked = []
+    window.ask_about_list = lambda: asked.append(True) or "cancel"
+    window.check_many([other_folder(tmp_path)])
+    assert asked == [True]
+    assert window.many is None  # nothing was started
+    assert len(rows(window)) == 4
+    window.ask_about_list = lambda: "discard"
+    window.check_many([str(tmp_path / "Period 4")])
+    wait_for_list(window)
+    assert list(rows(window)) == ["a.mp4"]
+
+
+@pytest.mark.parametrize("words, answer", [
+    ("Save report", "save"), ("Don't save", "discard"), ("Go back", "cancel")])
+def test_the_question_about_a_list_has_three_answers(window, words, answer):  # noqa: F811
+    def press():
+        box = QApplication.activeModalWidget()
+        next(b for b in box.buttons() if b.text() == words).click()
+    QTimer.singleShot(0, press)
+    assert ask_about_list(window) == answer
+
+
+def test_closing_the_question_is_the_same_as_going_back(window):  # noqa: F811
+    QTimer.singleShot(0, lambda: QApplication.activeModalWidget().reject())
+    assert ask_about_list(window) == "cancel"
+
+
+def never_ask():
+    pytest.fail("asked about a list when there was nothing to lose")
+
+
+def test_a_saved_list_is_replaced_without_asking(
+        window, class_folder, tmp_path):  # noqa: F811
+    window.check_many([str(class_folder)])
+    wait_for_list(window)
+    assert window.write_report(tmp_path / "report.html")
+    window.ask_about_list = never_ask
+    window.check_many([other_folder(tmp_path)])
+    wait_for_list(window)
+    assert list(rows(window)) == ["a.mp4"]
+    window.ask_about_list = lambda: "discard"  # the new list isn't saved yet
+
+
+def test_dismissing_something_after_saving_makes_the_report_out_of_date(
+        window, tmp_path):  # noqa: F811
+    make_clip(tmp_path / "a.mp4", "eq(n,45)")
+    window.check_many([str(tmp_path)])
+    wait_for_list(window)
+    assert window.write_report(tmp_path / "report.html")
+    assert window.batch.saved
+    window.batch.rows[0].click()
+    window.review.issues[0].turn.click()
+    assert not window.batch.saved
+
+
+def test_closing_asks_about_a_list_that_was_not_saved(
+        window, tmp_path, monkeypatch):  # noqa: F811
+    make_clip(tmp_path / "a.mp4")
+    window.check_many([str(tmp_path)])
+    wait_for_list(window)
+    window.ask_about_list = lambda: "cancel"
+    assert not window.close()  # it stays open, with the list
+    assert len(rows(window)) == 1
+    # Saving, then changing your mind in the save window, also keeps it open.
+    window.ask_about_list = lambda: "save"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: ("", ""))
+    assert not window.close()
+    saved = tmp_path / "report.html"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(saved), ""))
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: True)
+    assert window.close()
+    assert "a.mp4" in saved.read_text(encoding="utf-8")
+
+
+def test_closing_does_not_ask_when_there_is_no_list_to_lose(
+        window, tmp_path):  # noqa: F811
+    window.ask_about_list = never_ask
+    window.check(make_clip(tmp_path / "a.mp4", "eq(n,45)"))
+    wait_for_result(window)
+    assert window.close()
 
 
 def test_finishing_does_not_pull_someone_away_from_a_video(

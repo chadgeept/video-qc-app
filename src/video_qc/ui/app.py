@@ -58,6 +58,10 @@ def main() -> int:
     window = MainWindow()
     files = sys.argv[1:]
     if files[:1] == [FLAG]:
+        if len(files) < 2:  # only a script uses this, but it should still be told
+            print(f"Use it like this: Video QC {FLAG} result.txt video.mp4",
+                  file=sys.stderr)
+            return 2
         SelfCheck(window, Path(files[1]))
         files = files[2:]
     opener = FileOpener(app)

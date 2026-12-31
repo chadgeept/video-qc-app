@@ -92,6 +92,7 @@ class Row(QPushButton):
         super().__init__()
         self.setObjectName("row")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAutoDefault(True)  # lets the Enter key press it, like other buttons
         policy = self.sizePolicy()
         policy.setHeightForWidth(True)
         # Buttons normally refuse to be narrower than their words.

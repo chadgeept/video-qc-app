@@ -81,3 +81,11 @@ def test_self_check_says_when_a_video_can_not_be_checked(tmp_path):
     lines = self_check(tmp_path, video)
     assert any("not a video file" in line for line in lines)
     assert lines[-1] == "Not checked"
+
+
+def test_self_check_without_a_place_to_write_says_how_to_use_it():
+    made = subprocess.run([sys.executable, "-m", "video_qc.ui.app", "--self-check"],
+                          capture_output=True, text=True, timeout=30)
+    assert made.returncode == 2
+    assert "--self-check result.txt video.mp4" in made.stderr
+    assert "Traceback" not in made.stderr

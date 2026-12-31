@@ -28,6 +28,7 @@ class SelfCheck(QObject):
         self.pictures = 0
         self.review = window.review
         self.review.player.volume = 0.0
+        window.ask_about_list = lambda: "discard"  # nobody is there to answer
         # Queued, so that the window has finished showing something before it is read.
         queued = Qt.ConnectionType.QueuedConnection
         window.check_finished.connect(self._checked, queued)
