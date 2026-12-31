@@ -1,6 +1,8 @@
 """Checks many videos, one after another."""
 
 import os
+import sys
+import traceback
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
@@ -8,8 +10,15 @@ from video_qc.core.assignment import Assignment
 from video_qc.media.ffmpeg import Cancelled, MediaError
 from video_qc.scan import Report, check_video
 
+# A video that is left out of a folder looks the same as one with no problems, so this
+# list is long. A file that turns out not to be a video is listed with the reason.
 VIDEO_ENDINGS = (
-    ".mp4", ".mov", ".m4v", ".mxf", ".mkv", ".avi", ".webm", ".mts", ".wmv")
+    ".mp4", ".mov", ".m4v", ".mxf", ".mkv", ".avi", ".webm", ".mts", ".wmv",
+    ".m2ts", ".ts", ".mpg", ".mpeg", ".m2v", ".vob", ".3gp", ".3g2", ".flv", ".f4v",
+    ".ogv", ".asf", ".dv", ".mod", ".tod")
+
+UNEXPECTED = ("Something unexpected went wrong while checking this video. It may be a "
+              "kind of file that Video QC can't read yet.")
 
 Result = Report | str  # a string says why a video couldn't be checked
 
@@ -22,8 +31,11 @@ def find_videos(
     Folders inside folders count too, because class downloads often have one for
     each student. The name then includes the folder.
     """
+    places = [Path(place) for place in places]
+    # Two classes can both have an "ana.mp4", so say which folder each one is in.
+    several = sum(place.is_dir() for place in places) > 1
     found: dict[Path, str] = {}
-    for place in map(Path, places):
+    for place in places:
         if not place.is_dir():
             found.setdefault(place, place.name)  # chosen by hand, so always try it
             continue
@@ -35,7 +47,8 @@ def find_videos(
             for name in files:
                 if name.lower().endswith(VIDEO_ENDINGS) and not name.startswith("."):
                     path = Path(folder, name)
-                    found.setdefault(path, path.relative_to(place).as_posix())
+                    top = place.parent if several else place
+                    found.setdefault(path, path.relative_to(top).as_posix())
     return sorted(found.items(), key=lambda item: item[1].lower())
 
 
@@ -53,4 +66,15 @@ def check_one(
     except MediaError as error:
         return str(error)
     except Exception as error:
-        return f"Something unexpected went wrong: {error}"
+        return explain_unexpected(error)
+
+
+def explain_unexpected(error: Exception) -> str:
+    """Plain words for an error that nobody planned for.
+
+    Python's own words mean nothing to a student and can include a folder's full name, so
+    they only go to whoever started the app from a terminal.
+    """
+    if sys.stderr is not None:  # the packaged app has nowhere to print
+        traceback.print_exception(error, file=sys.stderr)
+    return UNEXPECTED

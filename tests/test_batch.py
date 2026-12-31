@@ -60,11 +60,32 @@ def test_looking_for_videos_can_be_stopped(class_folder):
         find_videos([class_folder], lambda: True)
 
 
-def test_an_unexpected_error_does_not_stop_the_rest(monkeypatch, tmp_path):
+@pytest.mark.parametrize("ending", [
+    ".mpg", ".mpeg", ".m2ts", ".ts", ".3gp", ".flv", ".ogv", ".vob", ".MPG"])
+def test_older_and_camera_kinds_of_video_are_found_too(tmp_path, ending):
+    # A video that is left out looks the same as a video with no problems.
+    (tmp_path / f"film{ending}").write_text("")
+    assert [name for _, name in find_videos([tmp_path])] == [f"film{ending}"]
+
+
+def test_two_folders_at_once_keep_their_videos_apart(tmp_path):
+    for period in ("Period 1", "Period 2"):
+        (tmp_path / period).mkdir()
+        (tmp_path / period / "ana.mp4").write_text("")
+    names = [name for _, name in find_videos(
+        [tmp_path / "Period 1", tmp_path / "Period 2"])]
+    assert names == ["Period 1/ana.mp4", "Period 2/ana.mp4"]
+
+
+def test_an_unexpected_error_does_not_stop_the_rest(monkeypatch, tmp_path, capsys):
     def fail(*args):
         raise RuntimeError("surprise")
     monkeypatch.setattr(batch, "check_video", fail)
-    assert "surprise" in check_one(tmp_path / "a.mp4")
+    reason = check_one(tmp_path / "a.mp4")
+    # A student gets plain words. The details are for whoever runs it from a terminal.
+    assert reason == batch.UNEXPECTED
+    assert "surprise" not in reason
+    assert "surprise" in capsys.readouterr().err
 
 
 def test_checks_a_folder_and_says_which_videos_need_a_look(
