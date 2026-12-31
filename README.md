@@ -27,8 +27,9 @@ there is [a plan](docs/classroom_trial.md) for that.
 ## Download
 
 Get the zip for your computer from the [latest release](../../releases/latest). It's free, and
-there is nothing else to install. The newest version is 0.2.0. "Help" in the app says which one
-you have. If you have an older one, delete its folder before you unzip the new one.
+there is nothing else to install. The newest version is 0.2.0, and [this is what changed](CHANGELOG.md).
+"Help" in the app says which version you have. If you have an older one, delete its folder before
+you unzip the new one.
 
 **Windows** (64-bit): choose the file that ends in `windows.zip`.
 
@@ -318,7 +319,8 @@ The zip goes in `video-qc-builds` in your home folder.
 
 ## Make a release
 
-1. Change the version in `src/video_qc/__init__.py`. It is the only place.
+1. Change the version in `src/video_qc/__init__.py`, and say what changed in `CHANGELOG.md`
+   and under "Download" above.
 2. Run the tests, then build and check the app on Windows and on a Mac.
 3. On GitHub, draft a release with both zips, and the source code of FFmpeg and dav1d that
    `packaging/licenses/About.txt` and `packaging/mac/About.txt` promise. Give each zip's
