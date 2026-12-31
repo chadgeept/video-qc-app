@@ -39,6 +39,12 @@ like this found 5 of the 7 mistakes that the app is meant to find. Many checks h
 It is run once. The app isn't changed between adding the mistakes and the result. Both scores are
 published: against the answers, and after the owner listens to each warning that didn't match.
 
+## Rehearsal
+
+The script was tried first on eight clips from the two free films that the app was built with. That
+found a fault in the script, which was fixed. Those scores don't count, and the rules and
+the app were not changed because of them.
+
 ## What this can't prove
 
 - Added mistakes are cleaner than real ones, so real ones may be harder to find.
