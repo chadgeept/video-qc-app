@@ -234,6 +234,23 @@ def test_every_kind_of_finding_has_words():
         "fix", "fix", "check", "check", "note", "note", "note", "fix"]
 
 
+SINGLE_WORD_KINDS = {"gap", "silence", "border", "distorted", "surround"}
+
+
+def test_every_kind_that_a_check_can_report_has_words():
+    # A kind without words would be an error on screen, in front of a student.
+    code = "".join(file.read_text(encoding="utf-8") for file in sorted(
+        (Path(batch.__file__).parent / "checks").glob("*.py")))
+    kinds = set(re.findall(r'"([a-z]+(?:_[a-z]+)+)"', code)) | SINGLE_WORD_KINDS
+    for start in re.findall(r'f"([a-z]+_)\{side\}"', code):  # such as only_left
+        kinds |= {f"{start}left", f"{start}right"}
+    assert len(kinds) == 29, "a kind was added or removed, so check its words too"
+    place = Section(30, 90, 1.0, 3.0)
+    for kind in sorted(kinds):
+        card = wording.describe(Finding("Sound", kind, Outcome.REVIEW, "", place), INFO)
+        assert card.title and card.why and card.how, kind
+
+
 def test_finds_sound_that_drops_out(window, tmp_path):
     window.check(make_clip(tmp_path / "a.mp4", seconds=6,
                            sound="sine,volume=0:enable='between(t,2,4)'"))

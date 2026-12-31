@@ -1,5 +1,8 @@
 """Tests for checking many videos at once."""
 
+import hashlib
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import QEventLoop, QMimeData, QPointF, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QDropEvent
@@ -359,6 +362,15 @@ def test_a_long_list_fits_the_smallest_window(window, tmp_path):  # noqa: F811
 ])
 def test_headlines(counts, title):
     assert wording.batch_headline(*counts)[0] == title
+
+
+def test_checking_never_changes_the_video_or_leaves_files_next_to_it(tmp_path):
+    video = Path(make_clip(tmp_path / "film.mp4", "eq(n,45)"))
+    before = (hashlib.sha256(video.read_bytes()).hexdigest(), video.stat().st_mtime_ns)
+    assert isinstance(check_one(video), Report)
+    assert (hashlib.sha256(video.read_bytes()).hexdigest(),
+            video.stat().st_mtime_ns) == before
+    assert [file.name for file in tmp_path.iterdir()] == ["film.mp4"]
 
 
 def test_result_is_a_report_or_a_reason(tmp_path):
