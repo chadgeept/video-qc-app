@@ -4,7 +4,8 @@ Checks a finished video before you turn it in.
 
 TO START
 1. Unzip the whole folder first. In File Explorer, right-click the zip file and
-   choose "Extract All". The app will not work from inside the zip.
+   choose "Extract All". The app will not work from inside the zip. If you have an
+   older Video QC folder, delete it first.
 2. Open the "Video QC" folder and double-click "Video QC".
 
 IF WINDOWS SHOWS A WARNING

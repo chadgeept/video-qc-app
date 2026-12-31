@@ -13,10 +13,10 @@ don't need to install anything else.
 | **Works on** | A 64-bit Windows PC | An Apple chip (M1 or newer), with macOS 15 or newer |
 | **1. Unzip** | Right-click the zip and choose **Extract All** | Double-click the zip |
 | **2. Open** | In the "Video QC" folder, double-click **Video QC** | Drag **Video QC** to Applications, then double-click it |
-| **3. If you see a warning** | Choose **More info**, then **Run anyway** | Close it, but don't move the app to the Trash. In System Settings, open **Privacy & Security**, scroll down and choose **Open Anyway**. Your Mac may ask for the password you log in with |
+| **3. If you see a warning** | Choose **More info**, then **Run anyway**. If you can't see it, this PC doesn't allow unsigned apps | Close it, but don't move the app to the Trash. In System Settings, open **Privacy & Security**, scroll down and choose **Open Anyway**. Your Mac may ask for the password you log in with, or for the password of whoever looks after it |
 
 The warning appears because this trial isn't signed yet. Only continue if you downloaded it
-from Video QC's own page or got it from someone you trust. School computers may block it, so ask your teacher or IT staff. It doesn't run on
+from Video QC's own page or got it from your teacher. School computers may block it, so ask your teacher or IT staff. It doesn't run on
 Chromebooks, phones or tablets.
 
 ## Students

@@ -792,6 +792,47 @@ project. Claude went through it as each of them would.
 - **The downloads now have the same name every time.** With the version in the name, a link to the newest one
   would break with each release.
 
+## 2026-12-31: A review before releasing 0.2.0, and what it changed
+
+The owner asked a different AI model (Claude Fable, in a new chat that had not seen this work) to review
+everything before release, with a brief that said to take nothing on trust. It read the code, ran all the
+tests twice (once with the FFmpeg copy that ships in the app), re-added the numbers in the README from the
+raw results, and tried the quiet-part rule on made-up readings. It then made the fixes below, test first.
+
+- **The Windows zip had OpenSSL in it, from this PC.** The packaging tool found Qt's plug-in for secure
+  connections and copied a 2022 copy of OpenSSL that another program had left in the Windows system folder.
+  The app never goes online. The build now leaves OpenSSL out, the check fails if any is inside, and the
+  check was run on the old zip to prove that it catches it. **Lesson:** look at what is inside a download,
+  not only at whether it works.
+- **A passing check could be for the wrong zip.** The check picked the newest zip in a folder without
+  saying which. It now names the zip, its fingerprint and its version first.
+- **"Tests run on GitHub" (2026-12-26, above) was not true for the public copy.** The file that tells
+  GitHub to run them was missing there. It is back, so the claim holds again.
+- **A class list could be lost.** Checking an empty folder wiped the last list, and closing the window or
+  checking another folder dropped a list without a word. Now the old list stays until there are new videos,
+  and the app asks once before a list that isn't saved is lost. **The cost:** one more question for someone
+  who never wanted a report. The classroom trial should show whether it is asked too often.
+- **A folder check skipped some kinds of video** (.mpg, .m2ts and others). A video that is left out looks
+  the same as one with no problems, so the list of endings is now long.
+- **The window could stay on "Checking" forever** if showing the results failed. One real cause was a video
+  with less than one frame a second. Both are fixed, and each has a test.
+- **The app now says which version it is,** in Help, in a saved report and in the download's "Read me first".
+  The number is written in one place.
+- **The build accepts only the FFmpeg, Qt and Python that the license notes name.** For FFmpeg it compares a
+  fingerprint of the files, taken from the copy that 0.1.0 and 0.2.0 were tested with on this PC.
+- **The README named two of the three pass marks** of the fair test. It names all three now, and says that
+  some of the 35 videos are versions of the same film.
+
+**Not changed:** the limits of the quiet-part rule. The review found gaps (two quiet parts three seconds
+apart are both missed, and so is a 16 dB drop that fades in and out over a second and a half), but only on
+made-up readings. Changing a limit needs a new test on videos that the rule has never seen, with the pass
+mark set first.
+
+**Could not be checked from the PC:** anything on a Mac, and how the packaged app looks on a real screen.
+
+**How AI was used:** Claude Fable reviewed and wrote the fixes while the owner was away, without pushing
+or publishing anything. The owner decides what is released.
+
 ## Roadmap
 
 1. Spec reading and comparison (done)

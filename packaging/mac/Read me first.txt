@@ -16,7 +16,8 @@ GitHub. On a school computer, ask your teacher or IT staff. On your own Mac:
 1. Close the warning. Don't move the app to the Trash.
 2. Open System Settings, then Privacy & Security, and scroll down.
 3. Next to the message about Video QC, choose "Open Anyway". Your Mac may ask for
-   the password you log in with. You only do this once.
+   the password you log in with. On a Mac that someone else looks after, it asks
+   for theirs. You only do this once.
 
 YOUR VIDEOS
 They stay on this computer. They are never changed or uploaded.

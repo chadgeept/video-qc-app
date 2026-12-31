@@ -87,6 +87,12 @@ The raw output is in `result.txt`, and the owner's answers are in `answers_judge
 ## What this can't prove
 
 - Added mistakes are cleaner than real ones, so real ones may be harder to find.
+- **Added on 2026-12-31, after a review:** the script counts a few more results as finding a mistake
+  than the table at the top lists. They are the ones about a whole video: `all_silent` and `no_sound`
+  for no sound, `all_left` and `all_right` for one side, and `all_quiet` for too quiet. The saved output
+  doesn't show which result matched each mistake, so it can't be told whether any of the 34 was found
+  that way. It is unlikely, because mistakes were only added where the sound was about as loud as usual
+  on both sides. None of the 56 warnings that matched nothing was of these kinds.
 - With about 20 mistakes, the true rate could be well above or below the score.
 
 ## Run it

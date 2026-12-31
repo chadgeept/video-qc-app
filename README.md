@@ -1,5 +1,7 @@
 # Video QC
 
+[![Tests](https://github.com/chadgeept/video-qc-app/actions/workflows/tests.yml/badge.svg)](https://github.com/chadgeept/video-qc-app/actions/workflows/tests.yml)
+
 A desktop app that checks a finished video for mistakes before you turn it in or show it
 to an audience.
 
@@ -25,13 +27,15 @@ there is [a plan](docs/classroom_trial.md) for that.
 ## Download
 
 Get the zip for your computer from the [latest release](../../releases/latest). It's free, and
-there is nothing else to install.
+there is nothing else to install. The newest version is 0.2.0. "Help" in the app says which one
+you have. If you have an older one, delete its folder before you unzip the new one.
 
 **Windows** (64-bit): choose the file that ends in `windows.zip`.
 
 1. Right-click the zip and choose "Extract All". The app won't work from inside the zip.
 2. Open the "Video QC" folder and double-click "Video QC".
-3. Windows may say that it protected your PC. Choose "More info", then "Run anyway".
+3. Windows may say that it protected your PC. Choose "More info", then "Run anyway". If you can't
+   see "Run anyway", this PC doesn't allow apps that aren't signed.
 
 **Mac** (M1 or newer, with macOS 15 or newer): choose the file that ends in `mac.zip`.
 
@@ -39,11 +43,12 @@ there is nothing else to install.
 2. Double-click it. Your Mac will say that it can't check the app. Close that message, and don't
    move the app to the Trash.
 3. Open System Settings, then "Privacy & Security". Scroll down and choose "Open Anyway". Your Mac
-   may ask for the password you log in with.
+   may ask for the password you log in with. On a Mac that someone else looks after, it asks for
+   theirs.
 
 **Why is there a warning?** The app isn't signed, which means that no company has checked who made
 it. Signing costs money, and this is a free trial. Only continue if you downloaded it from this
-page or got it from someone you trust. School computers may block it, so ask your IT staff first.
+page or got it from your teacher. School computers may block it, so ask your IT staff first.
 
 ## What it checks
 
@@ -62,8 +67,9 @@ video once more yourself.
 
 ## How well it works
 
-**Latest test of the whole app:** version 0.1.0, on 35 student videos that it had never seen. A script hid 42 mistakes in about half of them, at random, and nobody knew where until the app
-was scored.
+**Latest test of the whole app:** version 0.1.0, on 35 student videos that it had never seen. Some
+are versions of the same film, so they are fewer than 35 separate cases. A script hid 42 mistakes
+in about half of them, at random, and nobody knew where until the app was scored.
 
 | Hidden mistake | Found |
 |---|---|
@@ -74,8 +80,14 @@ was scored.
 | Parts that are too quiet | **2 of 8** |
 | **All** | **34 of 42 (81%)** |
 
-**It didn't pass.** The marks were set before the test: find 85% of the mistakes, and have 3 in 4
-warnings be right. Finding parts that are too quiet was the main weakness.
+**It didn't pass.** Three marks were set before the test, and it missed each one:
+
+- Find 85% of the mistakes. It found 81%.
+- Have 3 in 4 warnings be right. See "The warnings" below.
+- Give a wrong warning on at most 1 in 4 of the videos that had no mistake added. It did on 10
+  of 18, or 7 of 18 after the owner judged them.
+
+Finding parts that are too quiet was the main weakness.
 
 **Version 0.2.0 is better at finding quiet parts, but still not good enough.** On other videos it found
 17 of 24, where version 0.1.0 found 12. The pass mark was 18, so [it missed by one](experiments/quiet_parts/README.md).
@@ -143,7 +155,8 @@ If an assignment is open, every video is checked against it. A file that can't b
 is listed with the reason, and doesn't stop the others.
 
 Choose "Save report" to keep the list as a web page that you can print or share. It has
-students' names in it, so nothing is saved unless you choose to.
+students' names in it, so nothing is saved unless you choose to. If you close the app or check
+another folder first, it asks once whether to save the list.
 
 ![A saved report that says what to fix in each video](docs/images/report.png)
 
@@ -200,7 +213,8 @@ The commands below are written for Windows, from the project folder. On a Mac, u
 & "$HOME\venvs\video-qc\Scripts\python.exe" -m pytest
 ```
 
-They make their own small clips, so no student videos are needed.
+They make their own small clips, so no student videos are needed. GitHub runs the same tests
+on Windows and Mac for every change, as `.github/workflows/tests.yml` tells it to.
 
 ## How the code is laid out
 
@@ -252,8 +266,9 @@ seconds. Timecodes count from 00:00:00:00.
 This makes a zip that runs on a Windows PC without Python or FFmpeg installed.
 
 First, download [this FFmpeg copy](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip)
-and unzip it. The build only accepts this one, because its license lets us share it
-and `packaging/licenses` describes it.
+and unzip it. The build only accepts these exact files, because their license lets us share them
+and `packaging/licenses` describes them. It also needs Python 3.13.17 and the Qt version that
+`packaging/build_windows.py` names.
 
 Install the packaging tool once, then build:
 
@@ -262,13 +277,16 @@ Install the packaging tool once, then build:
 & "$HOME\venvs\video-qc\Scripts\python.exe" packaging\build_windows.py --ffmpeg "C:\path\to\the\unzipped\folder"
 ```
 
-The zip goes in `video-qc-builds` in your home folder. Then check it the way a
-student would use it, with Python and FFmpeg hidden from it. The app's windows open
-on a hidden desktop, so they stay out of your way:
+The zip goes in `video-qc-builds` in your home folder, and the build prints its fingerprint
+(SHA-256). Then check it the way a student would use it, with Python and FFmpeg hidden from it.
+The app's windows open on a hidden desktop, so they stay out of your way:
 
 ```
 powershell -ExecutionPolicy Bypass -File packaging\check_windows.ps1
 ```
+
+The check starts by naming the zip, its fingerprint and its version. Make sure that they are
+the ones you just built. To check a zip somewhere else, add `-Zip` and its path.
 
 ## Build the Mac app
 
@@ -297,6 +315,16 @@ bash packaging/check_mac.sh
 ```
 
 The zip goes in `video-qc-builds` in your home folder.
+
+## Make a release
+
+1. Change the version in `src/video_qc/__init__.py`. It is the only place.
+2. Run the tests, then build and check the app on Windows and on a Mac.
+3. On GitHub, draft a release with both zips, and the source code of FFmpeg and dav1d that
+   `packaging/licenses/About.txt` and `packaging/mac/About.txt` promise. Give each zip's
+   fingerprint in the notes.
+4. Publish it as a full release, not a pre-release. The download link in this README only
+   follows full releases.
 
 ## License
 
