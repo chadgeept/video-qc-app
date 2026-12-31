@@ -24,16 +24,16 @@ there is [a plan](docs/classroom_trial.md) for that.
 
 ## Download
 
-**Coming soon.** The first downloads, for Windows and Mac, are still being checked. They'll be
-free, with nothing else to install. This is how it will work:
+Get the zip for your computer from the [latest release](../../releases/latest). It's free, and
+there is nothing else to install.
 
-**Windows** (64-bit): this download will end in `windows.zip`.
+**Windows** (64-bit): choose the file that ends in `windows.zip`.
 
 1. Right-click the zip and choose "Extract All". The app won't work from inside the zip.
 2. Open the "Video QC" folder and double-click "Video QC".
 3. Windows may say that it protected your PC. Choose "More info", then "Run anyway".
 
-**Mac** (M1 or newer, with macOS 15 or newer): this download will end in `mac.zip`.
+**Mac** (M1 or newer, with macOS 15 or newer): choose the file that ends in `mac.zip`.
 
 1. Double-click the zip, then drag "Video QC" into your Applications folder.
 2. Double-click it. Your Mac will say that it can't check the app. Close that message, and don't

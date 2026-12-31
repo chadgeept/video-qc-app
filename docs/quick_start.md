@@ -5,7 +5,8 @@ computer, and is never changed or uploaded.
 
 ## Open the app
 
-The downloads for Windows and Mac are coming soon. You won't need to install anything else.
+[Download the zip](../../../releases/latest) for Windows or Mac, or get it from your teacher. You
+don't need to install anything else.
 
 | | Windows | Mac |
 |---|---|---|
