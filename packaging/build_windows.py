@@ -20,7 +20,8 @@ import PySide6
 from PySide6.QtGui import QGuiApplication
 
 from shared import (
-    UNUSED_MODULES, copy_python_license, read_me_for, remove_openssl, remove_unused_qt,
+    UNUSED_MODULES, copy_python_license, fingerprint, read_me_for, remove_openssl,
+    remove_unused_qt,
 )
 from video_qc import __version__
 from video_qc.ui.icon import windows_icon
@@ -30,6 +31,9 @@ APP = "Video QC"
 LICENSES = PROJECT / "packaging/licenses"
 # These are also named in licenses/About.txt.
 FFMPEG_VERSION = "n9.1-7-gb19b76de55"
+# Of the FFmpeg files that go in the app. Two downloads can have the same version and
+# still differ, and only this one has been tested.
+FFMPEG_FILES = "c03bbb4b44c80a57d09d48f7f4a33ae9e303a2b98bbd4ec5af6b78c89161d5bb"
 QT_VERSION = "6.12.1"
 PYTHON_VERSION = "3.13.17"
 
@@ -49,6 +53,9 @@ def build(ffmpeg: Path, out: Path) -> Path:
         if not file.is_file():
             raise SystemExit(f"Missing from the FFmpeg folder: {file}")
     check_ffmpeg(programs[0])
+    if fingerprint(needed) != FFMPEG_FILES:
+        raise SystemExit("These are not the FFmpeg files that were tested. Download "
+                         "the copy that the README links to, and unzip it again.")
 
     icon = draw_icon_file(out / "work")
     options = [

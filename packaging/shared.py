@@ -1,5 +1,6 @@
 """What the Windows and Mac builds have in common."""
 
+import hashlib
 import re
 import shutil
 import sys
@@ -38,6 +39,15 @@ def remove_openssl(app: Path) -> None:
     for path in app.rglob("*"):
         if path.is_file() and OPENSSL.fullmatch(path.name):
             path.unlink()
+
+
+def fingerprint(files: list[Path]) -> str:
+    """One SHA-256 for a set of files. It changes if any name or any byte does."""
+    total = hashlib.sha256()
+    for file in sorted(files, key=lambda file: file.name):
+        total.update(f"{file.name} {hashlib.sha256(file.read_bytes()).hexdigest()}\n"
+                     .encode())
+    return total.hexdigest()
 
 
 def read_me_for(file: Path, version: str) -> str:

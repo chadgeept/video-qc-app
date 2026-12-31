@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "packaging"))
 
-from shared import read_me_for, remove_openssl  # noqa: E402 (needs the line above)
+from shared import fingerprint, read_me_for, remove_openssl  # noqa: E402 (needs the line above)
 from video_qc import __version__  # noqa: E402
 
 PACKAGING = Path(__file__).resolve().parent.parent / "packaging"
@@ -41,3 +41,16 @@ def test_a_read_me_without_the_heading_stops_the_build(tmp_path):
     file.write_text("Something else\n", encoding="utf-8")
     with pytest.raises(SystemExit):
         read_me_for(file, __version__)
+
+
+def test_a_fingerprint_changes_when_any_file_does(tmp_path):
+    first, second = tmp_path / "a.dll", tmp_path / "b.exe"
+    first.write_bytes(b"one")
+    second.write_bytes(b"two")
+    before = fingerprint([first, second])
+    assert before == fingerprint([second, first])  # the order doesn't matter
+    second.write_bytes(b"changed")
+    assert fingerprint([first, second]) != before
+    second.write_bytes(b"two")
+    renamed = second.rename(tmp_path / "c.exe")
+    assert fingerprint([first, renamed]) != before  # the names count too
