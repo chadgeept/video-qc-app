@@ -1,7 +1,9 @@
 """A short explanation, for anyone who gets stuck."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QFrame, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QDialog, QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget,
+)
 
 from video_qc import __version__
 from video_qc.ui.widgets import button, text
@@ -51,17 +53,23 @@ class HelpWindow(QDialog):
             layout.addWidget(text(question, "strong"))
             layout.addWidget(text(answer, "soft"))
             layout.addSpacing(10)
-        # So that a teacher can tell a class which version to use.
-        layout.addWidget(text(f"Video QC {__version__}", "softSmall"))
         scroll = QScrollArea()  # for small screens
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setWidget(page)
         close = button("Close", self.close, main=True)
+        # Always in view, so that a teacher can tell a class which version to use.
+        version = text(f"Video QC {__version__}", "softSmall")
+        version.setWordWrap(False)
+        bottom = QHBoxLayout()
+        bottom.setContentsMargins(24, 0, 0, 0)
+        bottom.addWidget(version)
+        bottom.addStretch()
+        bottom.addWidget(close)
         outside = QVBoxLayout(self)
         outside.addWidget(scroll)
-        outside.addWidget(close, alignment=Qt.AlignmentFlag.AlignRight)
+        outside.addLayout(bottom)
         outside.setContentsMargins(0, 0, 20, 16)
         self.setFixedWidth(540)
         room = self.screen().availableSize().height() - 80
