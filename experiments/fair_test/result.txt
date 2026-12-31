@@ -1,0 +1,109 @@
+Fingerprint of the answers: c4878465c11269d6570cee669d8b21ace8e82d0acc2ec4747a00568dccc035ae
+01.mp4  found   right only at 222.8 s, 3.75 s long
+01.mp4  found   too loud at 13.3 s, 3.61 s long, +14 dB
+01.mp4  found   black flash at 88.4 s, 0.03 s long
+01.mp4  no match  Black screen: 61.1 s
+01.mp4  no match  No sound: 69.0 s
+01.mp4  no match  Black screen: 69.1 s
+01.mp4  no match  Black screen: 77.3 s
+01.mp4  no match  No sound: 77.3 s
+03.mp4  found   no sound at 21.7 s, 1.65 s long
+03.mp4  found   no sound at 43.0 s, 3.80 s long
+03.mp4  no match  Much quieter than the rest: 4.7 s
+05.mp4  no match  No sound: 14.4 s
+05.mp4  no match  No sound: 15.8 s
+05.mp4  no match  No sound: 34.0 s
+05.mp4  no match  No sound: 36.8 s
+06.mp4  found   black flash at 26.2 s, 0.13 s long
+06.mp4  MISSED  too quiet at 8.1 s, 9.04 s long, -16 dB
+07.mp4  MISSED  too quiet at 29.4 s, 12.51 s long, -16 dB
+07.mp4  found   left only at 128.3 s, 11.38 s long
+07.mp4  MISSED  too quiet at 59.5 s, 10.36 s long, -17 dB
+07.mp4  no match  Black flash: 71.8 s
+09.mp4  no match  Much quieter than the rest: 85.6 s
+10.mp4  found   black flash at 15.9 s, 0.10 s long
+10.mp4  found   no sound at 39.4 s, 1.65 s long
+10.mp4  MISSED  too quiet at 55.4 s, 7.52 s long, -19 dB
+10.mp4  no match  Much louder than the rest: 15.4 s
+10.mp4  no match  Silence at the end: 66.4 s
+10.mp4  no match  Black screen: 66.5 s
+11.mp4  found   left only at 15.5 s, 4.78 s long
+11.mp4  found   too loud at 34.3 s, 5.08 s long, +16 dB
+12.mp4  no match  Black flash behind text: 5.5 s
+12.mp4  no match  Black flash behind text: 29.0 s
+13.mp4  no match  No sound: 18.2 s
+13.mp4  no match  Black screen: 61.1 s
+13.mp4  no match  No sound: 69.0 s
+13.mp4  no match  Black screen: 69.1 s
+13.mp4  no match  Black screen: 77.3 s
+13.mp4  no match  No sound: 77.3 s
+14.mp4  found   left only at 32.4 s, 10.27 s long
+14.mp4  found   right only at 21.1 s, 4.11 s long
+17.mp4  found   left only at 21.0 s, 8.42 s long
+17.mp4  found   black flash at 64.5 s, 0.13 s long
+17.mp4  MISSED  too loud at 131.4 s, 5.32 s long, +13 dB
+17.mp4  no match  Black flash: 16.6 s
+17.mp4  no match  Black flash behind text: 16.8 s
+17.mp4  no match  Much quieter than the rest: 34.6 s, 53.5 s, 68.5 s, 90.1 s, 110.1 s
+17.mp4  no match  Black flash: 155.7 s
+18.mp4  no match  Much louder than the rest: 0.9 s, 3.5 s, 15.8 s, 18.9 s, 20.1 s, 22.5 s, 38.1 s
+20.mp4  MISSED  too quiet at 37.1 s, 7.51 s long, -22 dB
+20.mp4  MISSED  too quiet at 96.1 s, 14.52 s long, -21 dB
+20.mp4  found   no sound at 52.4 s, 3.00 s long
+20.mp4  no match  Much louder than the rest: 5.9 s, 16.3 s, 89.3 s, 133.1 s, 134.1 s, 144.9 s, 155.4 s
+20.mp4  no match  Black flash: 16.6 s
+20.mp4  no match  No sound: 42.4 s
+20.mp4  no match  Black flash: 155.7 s
+21.mp4  no match  Black screen: 23.9 s
+22.mp4  no match  Black screen: 56.1 s
+22.mp4  no match  Black screen: 61.8 s
+22.mp4  no match  Black screen: 69.7 s
+22.mp4  no match  As loud as it can go: 99.0 s, 100.7 s, 103.6 s
+23.mp4  found   no sound at 10.4 s, 1.67 s long
+23.mp4  found   no sound at 23.8 s, 1.63 s long
+23.mp4  no match  No sound: 16.6 s
+23.mp4  no match  No sound: 28.0 s
+23.mp4  no match  No sound: 30.4 s
+23.mp4  no match  No sound: 33.1 s
+23.mp4  no match  No sound: 39.0 s
+25.mp4  no match  No sound: 122.2 s
+25.mp4  no match  No sound: 124.3 s
+25.mp4  no match  Black screen: 124.6 s
+27.mp4  no match  Silence at the start: 0.0 s
+27.mp4  no match  No sound: 48.6 s
+28.mp4  found   too quiet at 21.9 s, 10.90 s long, -23 dB
+28.mp4  found   too loud at 48.1 s, 3.99 s long, +17 dB
+28.mp4  found   black flash at 40.8 s, 0.10 s long
+28.mp4  no match  Black flash: 50.3 s
+28.mp4  no match  Black screen: 59.4 s
+28.mp4  no match  As loud as it can go: 59.9 s
+29.mp4  found   no sound at 36.2 s, 4.00 s long
+29.mp4  found   black flash at 8.2 s, 0.03 s long
+29.mp4  found   too loud at 26.0 s, 2.80 s long, +16 dB
+30.mp4  no match  No sound: 151.1 s
+30.mp4  no match  As loud as it can go: 155.4 s
+32.mp4  found   black flash at 108.3 s, 0.03 s long
+32.mp4  found   too quiet at 129.2 s, 11.88 s long, -17 dB
+32.mp4  found   black flash at 37.0 s, 0.10 s long
+33.mp4  found   black flash at 55.3 s, 0.07 s long
+33.mp4  found   no sound at 86.9 s, 3.53 s long
+33.mp4  found   right only at 10.2 s, 3.16 s long
+33.mp4  no match  Much louder than the rest: 5.9 s, 16.3 s, 133.1 s, 134.1 s, 144.9 s, 155.4 s
+33.mp4  no match  Black flash: 16.6 s
+33.mp4  no match  Black flash: 155.7 s
+34.mp4  found   no sound at 26.5 s, 2.47 s long
+34.mp4  found   right only at 36.6 s, 5.97 s long
+34.mp4  MISSED  too loud at 51.4 s, 2.77 s long, +13 dB
+34.mp4  no match  Much louder than the rest: 0.9 s, 3.5 s, 21.6 s, 23.6 s, 74.1 s, 98.9 s
+35.mp4  found   too loud at 32.1 s, 2.31 s long, +13 dB
+35.mp4  found   too loud at 20.6 s, 4.66 s long, +15 dB
+
+black flash  9 of 9
+no sound     9 of 9
+left only    4 of 4
+right only   4 of 4
+too loud     6 of 8
+too quiet    2 of 8
+Mistakes found: 34 of 42. Failed
+Warnings right: 35 of 91. Failed
+Unchanged videos warned: 10 of 18. Failed
