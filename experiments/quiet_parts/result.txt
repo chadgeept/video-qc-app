@@ -1,0 +1,30 @@
+Fingerprint of the answers: af0e326f352a060dc4fe33a7b0dc07c156867d7412e7b67087d56e87ef66a5ed
+01.mp4  MISSED  55.1 s, 6.2 s long, -16 dB
+04.mp4  found   19.8 s, 13.8 s long, -20 dB
+05.mp4  found   8.4 s, 6.3 s long, -14 dB  (0.1.0 differs)
+05.mp4  found   21.1 s, 7.4 s long, -19 dB  (0.1.0 differs)
+10.mp4  new warning, no match  33.1 to 39.3 s
+12.mp4  MISSED  123.3 s, 13.3 s long, -18 dB
+14.mp4  found   49.3 s, 11.2 s long, -21 dB
+15.mp4  found   27.8 s, 6.8 s long, -18 dB  (0.1.0 differs)
+15.mp4  found   49.4 s, 6.5 s long, -20 dB
+18.mp4  found   94.6 s, 11.6 s long, -18 dB
+20.mp4  new warning, no match  23.0 to 30.3 s
+22.mp4  found   60.7 s, 14.5 s long, -20 dB
+23.mp4  MISSED  7.1 s, 9.2 s long, -17 dB
+25.mp4  found   18.9 s, 9.2 s long, -15 dB
+27.mp4  MISSED  20.3 s, 9.2 s long, -15 dB
+28.mp4  found   32.7 s, 7.0 s long, -19 dB  (0.1.0 differs)
+29.mp4  MISSED  11.7 s, 13.0 s long, -15 dB
+31.mp4  found   11.9 s, 10.0 s long, -22 dB
+32.mp4  MISSED  12.1 s, 11.9 s long, -15 dB
+34.mp4  found   71.3 s, 10.2 s long, -22 dB
+35.mp4  found   179.9 s, 9.3 s long, -16 dB
+40.mp4  found   18.0 s, 8.3 s long, -14 dB  (0.1.0 differs)
+41.mp4  found   22.1 s, 9.1 s long, -23 dB
+41.mp4  MISSED  43.7 s, 7.3 s long, -18 dB
+42.mp4  found   49.6 s, 14.1 s long, -20 dB
+43.mp4  found   51.2 s, 13.2 s long, -20 dB
+
+Hidden quiet parts found: 17 of 24. Version 0.1.0 finds 12. Failed
+Unchanged videos with a new warning that matches nothing: 2 of 22. Passed

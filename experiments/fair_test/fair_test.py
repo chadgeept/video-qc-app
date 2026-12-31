@@ -133,7 +133,8 @@ def read_notes(folder: Path) -> dict[str, list]:
     return notes
 
 
-def prepare(source: Path, folder: Path) -> None:
+def prepare(source: Path, folder: Path, wanted: list[str] | None = None) -> None:
+    """Hide mistakes in half of the videos: all kinds, unless wanted lists others."""
     videos = find_videos([source])
     if len(videos) < 8:
         raise SystemExit(f"This needs at least 8 videos, and found {len(videos)}.")
@@ -144,7 +145,8 @@ def prepare(source: Path, folder: Path) -> None:
     chance = random.SystemRandom()
     chance.shuffle(videos)
     changed = set(chance.sample(range(len(videos)), len(videos) // 2))
-    wanted = [KINDS[n % len(KINDS)] for n in range(round(len(changed) * PER_VIDEO))]
+    wanted = wanted or [
+        KINDS[n % len(KINDS)] for n in range(round(len(changed) * PER_VIDEO))]
     chance.shuffle(wanted)
     facts = {n: (*details(videos[n][0]), loudness(videos[n][0]), brightness(videos[n][0]))
              for n in changed}

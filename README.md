@@ -56,13 +56,15 @@ page or got it from someone you trust. School computers may block it, so ask you
 | Loudness | Parts much louder or quieter than the rest, or as loud as a file can hold |
 | Your assignment | Length, picture size, frame rate and more, if a teacher sets them |
 
-**It can't catch everything.** It often misses parts that are too quiet. It doesn't notice blurry shots, a picture that freezes, spelling
-mistakes, or music that drowns out voices. Always watch your video once more yourself.
+**It can't catch everything.** It often misses parts that are too quiet. It doesn't notice blurry
+shots, a picture that freezes, spelling mistakes, or music that drowns out voices. Always watch your
+video once more yourself.
 
 ## How well it works
 
-**Latest test:** 35 student videos that the app had never seen. A script hid 42 mistakes in about half
-of them, at random, and nobody knew where until the app was scored.
+**Latest test:** version 0.1.0, the one you can download, on 35 student videos that it had never
+seen. A script hid 42 mistakes in about half of them, at random, and nobody knew where until the app
+was scored.
 
 | Hidden mistake | Found |
 |---|---|
@@ -74,7 +76,11 @@ of them, at random, and nobody knew where until the app was scored.
 | **All** | **34 of 42 (81%)** |
 
 **It didn't pass.** The marks were set before the test: find 85% of the mistakes, and have 3 in 4
-warnings be right. Finding parts that are too quiet is the main weakness, and is next to be fixed.
+warnings be right. Finding parts that are too quiet is the main weakness.
+
+**A fix for quiet parts is written, but isn't in the download yet.** On other videos it found 17 of
+24, where version 0.1.0 found 12. Its own pass mark was 18, so [it failed by one](experiments/quiet_parts/README.md).
+Small drops in volume are still often missed.
 
 **The warnings:** 35 of 91 matched a hidden mistake. The owner then judged the other 56:
 

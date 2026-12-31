@@ -133,6 +133,16 @@ mistakes at random. **It failed all three pass marks,** which were set first.
 [The experiment](../experiments/fair_test/README.md) has the rules, the raw result and what this
 doesn't prove.
 
+## A fix for quiet parts
+
+On 2026-12-31, on finished videos that were not used to make the fix. It isn't in version 0.1.0.
+
+- **Recall:** 17 of 24 hidden quiet parts. Version 0.1.0 finds 12 of the same 24. **The pass mark was 18,
+  so it failed.**
+- **New warnings that match nothing:** in 2 of 22 unchanged videos. Nobody has judged them.
+
+[The experiment](../experiments/quiet_parts/README.md) has the two causes, the rule and the raw result.
+
 ## Frozen picture check
 
 On 2026-12-27, with two free films instead of student videos. The pass mark was set first,

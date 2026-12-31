@@ -773,6 +773,17 @@ project. Claude went through it as each of them would.
 - **Next:** find out why quiet parts are missed, then test the fix on videos that are new again.
 - Claude wrote the script and the rules. The owner chose the videos and judged 46 moments.
 
+## 2026-12-31: The fix for quiet parts missed its mark by one
+
+- **Two causes:** averaging hid parts shorter than about 8 seconds, and each part was compared with the whole
+  video instead of with what is next to it. The new rule looks for a sudden drop and a jump back.
+- **On new videos it found 17 of 24,** and needed 18. Version 0.1.0 finds 12 of the same 24.
+- **The mark was not moved,** although it was close. The write-up says that it failed.
+- **Whether to release it is a separate question,** and the owner decides. A missed mark means that the check
+  isn't good enough yet. It doesn't mean that the old version is better.
+- See [the experiment](../experiments/quiet_parts/README.md). Claude found the causes and wrote the rule. The
+  owner supplied the videos and ran the test.
+
 ## Roadmap
 
 1. Spec reading and comparison (done)

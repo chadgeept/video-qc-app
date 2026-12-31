@@ -35,3 +35,67 @@ That can only explain 2 of the 6 misses. The other 4 lasted 9 to 15 seconds, so 
 | Mistakes in the project's tests that were found before | All still found |
 
 A person judges the new warnings, in the same way as for the fair test.
+
+## The other cause
+
+Each part was compared with the usual loudness of the whole video. But every video has louder and quieter
+parts. When one that is a little louder than usual is turned down 16 dB, its words still poke above the
+limit, and the average with them.
+
+## The new rule
+
+A mistake gives itself away by dropping suddenly, then jumping back. So a part of 5 to 30 seconds is now also
+reported when, on both sides:
+
+- ordinary moments outside are at least 8 dB above the louder moments inside, and
+- ordinary moments outside are at least 12 dB above ordinary moments inside.
+
+It must also be below the video's usual loudness, or the normal part between two loud mistakes would count. The older
+rules stay, so nothing that was found before is lost.
+
+## On the practice material
+
+These are not fair scores, because the rule was chosen using them.
+
+| | Version 0.1.0 | New rule |
+|---|---|---|
+| The 8 hidden parts in the fair test | 2 | 6 |
+| Computer voice, 6 to 12 seconds, 3 sizes | 39 of 72 | 72 of 72 |
+| New warnings in the 35 videos that match nothing | | 0 |
+| Warnings in the two free films | 23 | 24 |
+
+- 76 settings were tried. A middle one was chosen, not the one with the best score.
+- Both parts that are still missed are in one video.
+- An older test failed at first, because a steady 9 dB change was reported. The rule was
+  changed, not the test. That is where the 12 dB above comes from.
+
+## Result, run once on 2026-12-31
+
+On finished videos that were not used to choose the rule, on the owner's Windows PC. The raw output is in
+`result.txt`. It was copied from a chat, so the version of the code is what the instructions asked for, and
+was not recorded in the output.
+
+| Measure | Pass mark | Result |
+|---|---|---|
+| Hidden quiet parts found | 18 of 24 | **17 of 24. Failed, by one** |
+| Unchanged videos with a new warning that matches nothing | At most 1 in 8 | 2 of 22. Passed |
+| Mistakes in the project's tests | All still found | Passed |
+
+**It failed, and the mark stays where it was.**
+
+| Turned down by | Version 0.1.0 | New rule |
+|---|---|---|
+| 19 to 24 dB | 9 of 11 | 11 of 11 |
+| 14 to 18 dB | 3 of 13 | 6 of 13 |
+| **All** | **12 of 24** | **17 of 24** |
+
+- It is better than version 0.1.0, which found 12. Everything that 0.1.0 found is still found.
+- Smaller drops are the weak spot: more than half of those from 14 to 18 dB are missed. The split
+  by size was made after seeing the result, so it is a clue and not a test.
+- Nobody has judged the two new warnings. They could be real.
+- The test on these videos can't be repeated. Another change needs different videos.
+
+## Not in the app yet
+
+The new rule isn't in version 0.1.0. The rule, and the script that hides the quiet parts and scores them,
+will be added here with the version that has it.
