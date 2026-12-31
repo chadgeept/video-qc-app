@@ -763,6 +763,16 @@ project. Claude went through it as each of them would.
 - The source code of FFmpeg goes on the same page as the downloads, because a link to someone
   else's website could stop working. This is our best reading of the licenses, not legal advice.
 
+## 2026-12-31: The second fair test failed, and we publish it
+
+- **The owner asked why spelling counted against the app,** when it never claimed to check it. They were
+  right, so tests now score only what the app says it does, and mention the rest.
+- **A script hid the mistakes** in the owner's choice of videos, so nobody could know the answers.
+- **It missed all three marks.** The marks stay where they were set. See
+  [the experiment](../experiments/fair_test/README.md).
+- **Next:** find out why quiet parts are missed, then test the fix on videos that are new again.
+- Claude wrote the script and the rules. The owner chose the videos and judged 46 moments.
+
 ## Roadmap
 
 1. Spec reading and comparison (done)

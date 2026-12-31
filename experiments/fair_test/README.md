@@ -60,6 +60,30 @@ If a warning lists several places, one real mistake is enough. Some of the video
 the same film, so the same warning at the same time is judged once and counted for each. Both
 scores are published, before and after.
 
+## Result, run once on 2026-12-30
+
+35 student videos on the owner's Windows PC, with version 0.1.0 of the app. The script changed 17.
+The raw output is in `result.txt`, and the owner's answers are in `answers_judged.txt`.
+
+| Measure | Pass mark | Result | After the owner judged |
+|---|---|---|---|
+| Mistakes found | 85% | **34 of 42 (81%)** | The same |
+| Warnings that are right | 3 in 4 | **35 of 91 (38%)** | **66 of 91 (73%)** |
+| Unchanged videos with a wrong warning | 1 in 4 | **10 of 18** | **7 of 18**, counting "on purpose" and "not sure" as wrong |
+
+**It failed all three, before and after.**
+
+- **Too quiet** was found 2 times in 8. The misses were 16 to 22 dB down for 7 to 15 seconds, so they
+  were not small. The fix after the first test did not work well on new videos.
+- **Too loud** was found 6 times in 8. Both misses were 13 dB up, near the bottom of the range.
+- **Black flashes:** 7 of the 8 that weren't hidden ones were on purpose, though the app says "Fix
+  this" about them. "Check this" may suit some of them better.
+- **Only 2 warnings were called wrong.** The owner said that it was hard to choose, because some fades and
+  silences were planned but not smooth, "so the app isn't completely wrong". The answers were not
+  changed after that.
+- Some videos are versions of the same film, so the 91 warnings are not 91 separate cases.
+- The videos can't be used for a fair test again.
+
 ## What this can't prove
 
 - Added mistakes are cleaner than real ones, so real ones may be harder to find.

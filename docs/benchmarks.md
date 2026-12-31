@@ -121,6 +121,18 @@ nothing new about how many real problems the app misses.
 The limit for short drops was then raised from 1 to 1.5 seconds, which clears that false
 alarm. As before, that makes these six videos no use as a fair test of the new limit.
 
+## Second fair test of the whole app
+
+On 2026-12-30, with version 0.1.0 and 35 student videos that it had never seen. A script hid 42
+mistakes at random. **It failed all three pass marks,** which were set first.
+
+- **Recall:** 34 of 42. Black flashes, missing sound and one-sided sound were all found. Parts that
+  were too loud were found 6 times in 8, and too quiet 2 in 8.
+- **Precision:** 35 of 91 against the hidden mistakes, and 66 of 91 after the owner judged the rest.
+
+[The experiment](../experiments/fair_test/README.md) has the rules, the raw result and what this
+doesn't prove.
+
 ## Frozen picture check
 
 On 2026-12-27, with two free films instead of student videos. The pass mark was set first,

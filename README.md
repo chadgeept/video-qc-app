@@ -56,32 +56,39 @@ page or got it from someone you trust. School computers may block it, so ask you
 | Loudness | Parts much louder or quieter than the rest, or as loud as a file can hold |
 | Your assignment | Length, picture size, frame rate and more, if a teacher sets them |
 
-**It can't catch everything.** It doesn't notice blurry shots, a picture that freezes, spelling
+**It can't catch everything.** It often misses parts that are too quiet. It doesn't notice blurry shots, a picture that freezes, spelling
 mistakes, or music that drowns out voices. Always watch your video once more yourself.
 
 ## How well it works
 
-The first two rows are one test, the fairest so far: 10 new videos, with the owner's notes written
-before they saw any results. The others test one check each, with a pass mark written down first.
+**Latest test:** 35 student videos that the app had never seen. A script hid 42 mistakes in about half
+of them, at random, and nobody knew where until the app was scored.
 
-| Check | Mistakes found | Wrong warnings |
-|---|---|---|
-| **All checks on 10 new videos, scored against the notes** | **5 of 8** | **4 of 10 warnings were wrong** |
-| The same test, after the owner listened again | 6 of 9 | 3 of 10 warnings were wrong |
-| Black flashes | 60 of 60 put in on purpose | None in 20 planned fades |
-| Short one-sided sound | 40 of 40 made with a computer voice | None in 27 finished videos, 1 in a 15-minute film |
+| Hidden mistake | Found |
+|---|---|
+| Black flashes | **9 of 9** |
+| Missing sound | **9 of 9** |
+| Sound on one side | **8 of 8** |
+| Parts that are too loud | 6 of 8 |
+| Parts that are too quiet | **2 of 8** |
+| **All** | **34 of 42 (81%)** |
 
-The score rose because the app warned about a loud sound effect that wasn't in the notes. The owner
-listened again and agreed that it was probably too loud, but called it debatable. Seeing the warning
-may have swayed them, so the first score is the stricter one.
+**It didn't pass.** The marks were set before the test: find 85% of the mistakes, and have 3 in 4
+warnings be right. Finding parts that are too quiet is the main weakness, and is next to be fixed.
 
-One of the three misses was a spelling mistake, which the app doesn't look for. The other two, and
-the wrong warnings, led to a fix. The app hasn't had another fair test like it since, so nobody
-knows yet how much better it is. Limits for loudness were set using the owner's own videos.
+**The warnings:** 35 of 91 matched a hidden mistake. The owner then judged the other 56:
 
-The one-sided check missed its pass mark by that one warning in a film. It was kept, because an
-older part of the check gives the same warning. Other ideas that failed their test were left out:
-finding frozen pictures gave 21 warnings on finished videos, and all of them were wrong.
+- 31 were real mistakes that nobody had written down before the test.
+- 18 were there on purpose. The owner noted that some of those fades and silences were planned, but
+  not done well.
+- 2 were wrong, and the owner wasn't sure about 5.
+
+That makes 66 of 91 right (73%). The owner knew what the app had said when judging them, so 35 of 91
+is the stricter number.
+
+An earlier test on 10 videos found 5 of the 7 mistakes that the app is meant to find. It also missed a
+spelling mistake, which it doesn't check for. Ideas that failed their tests were left out, such as finding
+frozen pictures.
 
 - [Results](docs/benchmarks.md), including what each test doesn't prove
 - [Experiments](experiments), with the scripts to run them again
