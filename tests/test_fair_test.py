@@ -8,6 +8,7 @@ import pytest
 sys.path.append(str(Path(__file__).parent.parent / "experiments/fair_test"))
 
 from fair_test import mark, matches, read_notes  # noqa: E402
+from review import count, moments  # noqa: E402
 
 from video_qc.core.findings import Finding, Outcome, Section  # noqa: E402
 from video_qc.ui.wording import Card  # noqa: E402
@@ -60,3 +61,31 @@ def test_notes_from_a_spreadsheet_can_be_read(tmp_path):
     (tmp_path / "notes.csv").write_text("video,start,end,problem\nA.mp4,1,3,blurry\n")
     with pytest.raises(SystemExit):
         read_notes(tmp_path)
+
+
+RESULT = """01.mp4  found   no sound at 5.0 s, 2.00 s long
+01.mp4  no match  Black flash: 16.6 s
+02.mp4  no match  Black flash: 16.6 s
+02.mp4  no match  No sound: 16.6 s
+03.mp4  no match  Much louder than the rest: 1.0 s, 5.0 s
+04.mp4  no match  Much louder than the rest: 1.0 s, 5.0 s, 9.0 s
+05.mp4  no match  Much louder than the rest: 1.0 s, 7.0 s
+Warnings right: 1 of 7. Failed
+"""
+
+
+def test_the_same_warning_in_two_versions_of_a_film_is_judged_once():
+    listed = moments(RESULT)
+    assert [m["videos"] for m in listed] == [["01", "02"], ["02"], ["03", "04"], ["05"]]
+    assert (listed[2]["play"], listed[2]["places"]) == ("04", [1.0, 5.0, 9.0])
+
+
+def test_only_real_mistakes_are_added_and_each_video_counts():
+    lines = count(RESULT, "1: Real mistake\n2: On purpose\n3: Wrong\n4: Not sure\n")
+    assert lines[:4] == ["Real mistake: 2", "On purpose: 1", "Wrong: 2", "Not sure: 1"]
+    assert lines[-1] == "Warnings right after judging: 3 of 7"
+
+
+def test_every_warning_needs_an_answer():
+    with pytest.raises(SystemExit):
+        count(RESULT, "1: Real mistake\n2: no answer yet\n3: Wrong\n4: Wrong\n")

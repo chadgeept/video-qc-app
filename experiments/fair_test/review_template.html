@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Judge the warnings</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 960px; padding: 20px; background: #111217; color: #f1f2f7;
+       font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: 24px; margin: 4px 0; }
+p { margin: 4px 0; }
+.soft { color: #a9aec0; }
+video { display: block; width: 100%; max-height: 56vh; background: #000; border-radius: 8px;
+        margin: 12px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+button { font: inherit; color: inherit; background: #2a2c38; border: 2px solid transparent;
+         border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+button:hover { background: #363947; }
+button:focus-visible { outline: 3px solid #9191ff; outline-offset: 2px; }
+button.on { border-color: #9191ff; }
+.answers button { flex: 1 1 160px; }
+.answers small { display: block; color: #a9aec0; font-size: 14px; }
+progress { width: 100%; height: 8px; accent-color: #9191ff; }
+textarea { width: 100%; height: 240px; background: #1b1d26; color: inherit; border: 0;
+           border-radius: 8px; padding: 12px; font: 14px/1.4 Consolas, monospace; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="judge">
+  <p class="soft" id="where"></p>
+  <progress id="done"></progress>
+  <h1 id="title"></h1>
+  <p class="soft" id="about"></p>
+  <video id="video" controls playsinline preload="auto"></video>
+  <p id="trouble" hidden>This video didn't load. Keep this page in the same folder as the test videos.</p>
+  <div class="row" id="places"></div>
+  <div class="row answers" id="answers"></div>
+  <div class="row">
+    <button id="back">Back</button>
+    <button id="next">Skip for now</button>
+    <button id="finish">See my answers</button>
+  </div>
+  <p class="soft">Keys: 1 to 4 to answer, space to play again. Answers are kept if you close the page.</p>
+</main>
+<main id="end" hidden>
+  <h1 id="summary"></h1>
+  <p class="soft">Copy this and paste it into the chat.</p>
+  <textarea id="text" readonly aria-label="Your answers"></textarea>
+  <div class="row"><button id="copy">Copy my answers</button><button id="return">Go back</button></div>
+</main>
+<script>
+"use strict";
+const moments = /*MOMENTS*/[];
+const choices = /*CHOICES*/[];
+const hints = ["I would fix it", "It was planned", "Nothing there", "Can't tell"];
+const KEY = "video-qc-review-" + moments.length;
+const BEFORE = 3, AFTER = 4;  // seconds around each place
+const get = id => document.getElementById(id);
+const video = get("video");
+let answers = {}, now = 0, stopAt = Infinity, place = 0;
+try { answers = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { }
+
+const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+function button(words, action, small) {
+  const made = document.createElement("button");
+  made.textContent = words;
+  if (small) { const s = document.createElement("small"); s.textContent = small; made.append(s); }
+  made.onclick = action;
+  return made;
+}
+
+function play(which) {
+  place = which;
+  const at = moments[now].places[which] ?? 0;
+  stopAt = at + AFTER;
+  const go = () => { video.currentTime = Math.max(at - BEFORE, 0); video.play().catch(() => {}); };
+  if (video.readyState) go(); else video.addEventListener("loadedmetadata", go, { once: true });
+  [...get("places").children].forEach((b, n) => b.classList.toggle("on", n === which));
+}
+
+function show(number) {
+  now = number;
+  const m = moments[now];
+  const others = m.videos.filter(v => v !== m.play);
+  get("where").textContent = `${now + 1} of ${moments.length}. Video ${m.play}` +
+    (others.length ? `, and the same in ${others.join(", ")}` : "");
+  get("done").max = moments.length;
+  get("done").value = Object.keys(answers).length;
+  get("title").textContent = m.title;
+  get("about").textContent = m.places.length > 1
+    ? "The app gave these places. One real mistake is enough. Pick a time to play it."
+    : `The app says it happens at ${clock(m.places[0] ?? 0)}. It plays from 3 seconds before.`;
+  get("places").replaceChildren(...m.places.map((s, n) =>
+    button((m.places.length > 1 ? "" : "Play again from ") + clock(Math.max(s - (m.places.length > 1 ? 0 : BEFORE), 0)), () => play(n))));
+  get("answers").replaceChildren(...choices.map((c, n) => {
+    const made = button(`${n + 1}. ${c}`, () => answer(n), hints[n]);
+    made.classList.toggle("on", answers[m.number] === c);
+    return made;
+  }));
+  get("back").disabled = now === 0;
+  get("trouble").hidden = true;
+  stopAt = Infinity;
+  const file = m.play + ".mp4";
+  if (video.getAttribute("src") !== file) video.src = file;
+  play(0);
+}
+
+function answer(n) {
+  answers[moments[now].number] = choices[n];
+  try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch { }
+  const left = moments.findIndex((m, i) => i > now && !answers[m.number]);
+  const any = left >= 0 ? left : moments.findIndex(m => !answers[m.number]);
+  if (any >= 0) show(any); else finish();
+}
+
+function finish() {
+  video.pause();
+  const done = Object.keys(answers).length;
+  get("summary").textContent = done === moments.length
+    ? "All done. Thank you!" : `${moments.length - done} still to judge`;
+  get("text").value = moments.map(m =>
+    `${m.number}: ${answers[m.number] || "no answer yet"}`).join("\n");
+  get("judge").hidden = true;
+  get("end").hidden = false;
+}
+
+video.addEventListener("timeupdate", () => {
+  if (video.currentTime >= stopAt) { video.pause(); stopAt = Infinity; }
+});
+video.addEventListener("error", () => { get("trouble").hidden = false; });
+get("back").onclick = () => show(now - 1);
+get("next").onclick = () => now + 1 < moments.length ? show(now + 1) : finish();
+get("finish").onclick = finish;
+get("return").onclick = () => { get("end").hidden = true; get("judge").hidden = false; show(now); };
+get("copy").onclick = async () => {
+  get("text").select();
+  try { await navigator.clipboard.writeText(get("text").value); } catch { document.execCommand("copy"); }
+  get("copy").textContent = "Copied";
+};
+document.addEventListener("keydown", event => {
+  if (get("judge").hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (choices[event.key - 1]) answer(event.key - 1);
+  else if (event.key === " ") { event.preventDefault(); play(place); }
+});
+const first = moments.findIndex(m => !answers[m.number]);
+if (first < 0) { show(0); finish(); } else show(first);
+</script>
+</body>
+</html>
