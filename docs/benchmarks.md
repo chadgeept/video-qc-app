@@ -135,7 +135,7 @@ doesn't prove.
 
 ## A fix for quiet parts
 
-On 2026-12-31, on finished videos that were not used to make the fix. It isn't in version 0.1.0.
+On 2026-12-31, on finished videos that were not used to make the fix. It is in version 0.2.0.
 
 - **Recall:** 17 of 24 hidden quiet parts. Version 0.1.0 finds 12 of the same 24. **The pass mark was 18,
   so it failed.**

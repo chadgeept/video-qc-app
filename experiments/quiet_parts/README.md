@@ -95,7 +95,11 @@ was not recorded in the output.
 - Nobody has judged the two new warnings. They could be real.
 - The test on these videos can't be repeated. Another change needs different videos.
 
-## Not in the app yet
+## Run it
 
-The new rule isn't in version 0.1.0. The rule, and the script that hides the quiet parts and scores them,
-will be added here with the version that has it.
+The new rule is in version 0.2.0. The script scores it next to the rules from 0.1.0.
+
+```
+python experiments/quiet_parts/quiet_test.py prepare FOLDER_OF_VIDEOS NEW_FOLDER
+python experiments/quiet_parts/quiet_test.py score NEW_FOLDER
+```

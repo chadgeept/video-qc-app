@@ -26,6 +26,14 @@ QUIETER = 12  # dB
 LONG_QUIET = 5.0  # seconds
 SMOOTHING = 3.0  # seconds, so that gaps between words don't matter
 
+# A voice that is turned down can still have words above that limit, because every video has louder
+# and quieter parts. What gives a mistake away is that it drops suddenly, then jumps back.
+SUDDEN = 8  # dB, on both sides
+BESIDE = 2.0  # seconds to compare on each side of a drop or jump
+AROUND = 5.0  # seconds before and after the whole part
+LONGEST_SUDDEN = 30.0  # seconds
+BELOW_USUAL = 5  # dB, or the normal part between two loud mistakes would count
+
 # A file can't hold anything above 0 dB, so louder waves get their tops cut off.
 # One loud moment can touch the top, but staying there is a problem. Exporting to
 # AAC makes cut-off waves wobble a little, so the limit is just below the top.
@@ -63,6 +71,8 @@ def check_loudness(scan: SoundScan) -> list[Finding]:
         if not _is_fade(start, end, scan)
     ]
     long_quiet, fades = _long_quiet(smooth, usual, scan)
+    long_quiet += [span for span in _sudden_quiet(usual, scan) if not any(
+        _touch(span, other) for other in long_quiet + fades)]
     quiet = sorted(long_quiet + [span for span in quiet if not any(
         _touch(span, long) for long in long_quiet + fades)])
     return [
@@ -139,6 +149,62 @@ def _long_quiet(
             (round(max(first * STEP - MEMORY + STEP, 0.0), 3),
              round(min(last * STEP, scan.duration), 3)))
     return mistakes, fades
+
+
+def _sudden_quiet(usual: float, scan: SoundScan) -> list[tuple[float, float]]:
+    """Find parts that drop suddenly and jump back, as when one clip is turned down.
+
+    The louder moments inside are compared with ordinary moments outside, so gaps between
+    words don't look like a drop.
+    """
+    levels = scan.loudness
+    beside, around, blur = (round(length / STEP) for length in (BESIDE, AROUND, MEMORY))
+    drops, jumps = [0.0] * len(levels), [0.0] * len(levels)
+    for at in range(beside, len(levels) - beside - blur):
+        before, after = levels[at - beside:at], levels[at + blur:at + blur + beside]
+        drops[at] = median(before) - _louder_moments(after)
+        jumps[at] = median(after) - _louder_moments(before)
+    ends = _steepest(jumps)
+    found = []
+    for start in _steepest(drops):
+        for end in ends:
+            if not LONG_QUIET <= round((end - start) * STEP, 3) <= LONGEST_SUDDEN:
+                continue
+            inside = _louder_moments(levels[start + blur:end])
+            outside = min(median(levels[max(start - around, 0):start]),
+                          median(levels[end + blur:end + blur + around]))
+            span = (round(start * STEP, 3), round(end * STEP, 3))
+            silent = sum(max(min(part.end, span[1]) - max(part.start, span[0]), 0)
+                         for part in scan.silent)
+            # Comparing like with like as well, so that a small change in steady sound is fine.
+            drop = outside - median(levels[start + blur:end])
+            if (outside - inside >= SUDDEN and drop >= QUIETER
+                    and inside < usual - BELOW_USUAL
+                    and silent < (span[1] - span[0]) / 2):  # or it is missing, not quiet
+                found.append(span)
+                break
+    return found
+
+
+def _louder_moments(levels) -> float:
+    """What the louder moments reach, leaving out the loudest few."""
+    return sorted(levels)[len(levels) * 4 // 5]
+
+
+def _steepest(steps: list[float]) -> list[int]:
+    """The steepest place in each group of readings that change enough."""
+    found: list[int] = []
+    last = None
+    for number, step in enumerate(steps):
+        if step < SUDDEN:
+            continue
+        if last is not None and number == last + 1:
+            if step > steps[found[-1]]:
+                found[-1] = number
+        else:
+            found.append(number)
+        last = number
+    return found
 
 
 def _is_fade(start: float, end: float, scan: SoundScan) -> bool:

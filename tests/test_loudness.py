@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from video_qc.checks.loudness import NAME, check_loudness
+from video_qc.checks.loudness import NAME, _sudden_quiet, check_loudness
 from video_qc.cli import main
 from video_qc.core.findings import Outcome, Section
 from video_qc.media.probe import read_media_info
@@ -63,6 +63,40 @@ def test_long_quiet_part_is_found_even_if_it_is_most_of_the_video(quiet_seconds)
 def test_smaller_or_shorter_drops_are_normal():
     assert kinds(scan((USUAL, 10), (USUAL - 9, 10), (USUAL, 10))) == []
     assert kinds(scan((USUAL, 10), (USUAL - 16, 3), (USUAL, 10))) == []
+
+
+def talking(level, seconds):
+    """Words 8 dB above the gaps between them, because real sound is never steady."""
+    return [(level + rise, 0.5) for _ in range(round(seconds)) for rise in (4, -4)]
+
+
+@pytest.mark.parametrize("seconds", [5.5, 7, 12])
+def test_a_part_that_was_turned_down_is_found_even_if_words_poke_out(seconds):
+    # The fair test missed parts like these, a little louder than the rest to begin with.
+    found = check_loudness(scan(
+        *talking(USUAL, 20), *talking(USUAL + 3, 8), *talking(USUAL + 3 - 16, seconds),
+        *talking(USUAL + 3, 8), *talking(USUAL, 20)))
+    assert [finding.kind for finding in found] == ["too_quiet"]
+    assert found[0].section.start == pytest.approx(28, abs=1.5)
+    assert found[0].section.end == pytest.approx(28 + round(seconds), abs=1.5)
+
+
+def test_the_normal_part_between_two_loud_mistakes_is_not_too_quiet():
+    found = kinds(scan(*talking(USUAL, 20), *talking(USUAL + 16, 3), *talking(USUAL, 8),
+                       *talking(USUAL + 16, 3), *talking(USUAL, 20)))
+    assert "too_loud" in found
+    assert "too_quiet" not in found
+
+
+def test_getting_quieter_slowly_is_not_a_sudden_drop():
+    slide = [(USUAL - step / 2, 0.5) for step in range(32)]
+    made = scan((USUAL, 60), *slide, *reversed(slide), (USUAL, 60))
+    assert _sudden_quiet(USUAL, made) == []
+
+
+def test_silence_between_two_parts_is_left_to_the_silence_check():
+    assert kinds(scan(*talking(USUAL, 20), (-120, 7), *talking(USUAL, 20),
+                      silent=[(20, 27)])) == []
 
 
 def test_quiet_openings_and_endings_that_fade_are_not_reported():

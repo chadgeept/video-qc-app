@@ -11,7 +11,6 @@ import argparse
 import os
 import shutil
 import subprocess
-import tomllib
 from pathlib import Path
 
 import PyInstaller.__main__
@@ -61,9 +60,8 @@ def build(ffmpeg: Path, out: Path) -> Path:
     shutil.copy(PROJECT / "LICENSE", folder / "Licenses/Video QC.txt")
     copy_python_license(folder / "Licenses")
 
-    details = tomllib.loads((PROJECT / "pyproject.toml").read_text(encoding="utf-8"))
-    version = details["project"]["version"]
-    name = out / f"Video-QC-{version}-trial-windows"
+    # The same name every time, so that a link to the newest one keeps working.
+    name = out / "Video-QC-windows"
     return Path(shutil.make_archive(str(name), "zip", out, APP))
 
 

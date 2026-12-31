@@ -784,6 +784,14 @@ project. Claude went through it as each of them would.
 - See [the experiment](../experiments/quiet_parts/README.md). Claude found the causes and wrote the rule. The
   owner supplied the videos and ran the test.
 
+## 2026-12-31: Version 0.2.0 has the fix, although it missed its mark
+
+- **The owner asked for a version with the fix,** and approves it before it is released. It finds 17 where
+  0.1.0 finds 12, loses nothing, and added a warning that matched nothing in 2 of 22 unchanged videos.
+  The README says that it missed its mark.
+- **The downloads now have the same name every time.** With the version in the name, a link to the newest one
+  would break with each release.
+
 ## Roadmap
 
 1. Spec reading and comparison (done)

@@ -87,7 +87,8 @@ def build(ffmpeg: Path, out: Path) -> Path:
     shutil.copy(PROJECT / "LICENSE", licenses / "Video QC.txt")
     copy_python_license(licenses)
 
-    finished = out / f"Video-QC-{version}-trial-mac.zip"
+    # The same name every time, so that a link to the newest one keeps working.
+    finished = out / "Video-QC-mac.zip"
     finished.unlink(missing_ok=True)
     # Python's own zip tool would break the links inside the app.
     subprocess.run(["ditto", "-c", "-k", "--norsrc", "--noextattr", "--keepParent",
