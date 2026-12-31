@@ -1,7 +1,10 @@
 # Checks the finished zip the way a student would use it: unzip it, open it with
 # Python and FFmpeg hidden, and make sure it finds problems we put in on purpose.
 #
-#   powershell -ExecutionPolicy Bypass -File packaging\check_windows.ps1
+#   powershell -ExecutionPolicy Bypass -File packaging\check_windows.ps1 [-Zip file]
+#
+# Without -Zip it checks the newest zip in video-qc-builds, in your home folder. It
+# starts by saying which file it checks, so a pass can't be for the wrong one.
 #
 # Needs an FFmpeg with x264 and x265 on this PC, only to make the test videos.
 param([string]$Zip = (Get-ChildItem "$HOME\video-qc-builds\*.zip" |
@@ -78,6 +81,10 @@ trap { "FAILED  $_" | Add-Content $Log; exit 1 }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem, UIAutomationClient, UIAutomationTypes
 
+if (-not $Zip -or -not (Test-Path $Zip)) { throw "There is no zip to check: '$Zip'" }
+"Checking $Zip" | Add-Content $Log
+"SHA-256 $((Get-FileHash $Zip -Algorithm SHA256).Hash.ToLower())" | Add-Content $Log
+
 # A space and an accent, because real folder names have them.
 $folder = Join-Path $env:TEMP "video qc caf$([char]233) $PID"
 $oldPath = $env:PATH
@@ -85,9 +92,17 @@ $apps = @()
 $failed = $false
 try {
     [IO.Compression.ZipFile]::ExtractToDirectory($Zip, $folder)
-    if (Get-ChildItem "$folder\Video QC" -Recurse -Filter '*VirtualKeyboard*') {
+    $version = (Get-Item "$folder\Video QC\Video QC.exe").VersionInfo.ProductVersion
+    "Version $(if ($version) { $version } else { 'not written in the program' })" |
+        Add-Content $Log
+    # Qt's Virtual Keyboard is only free under the GPL. OpenSSL isn't needed, and a
+    # copy of it would come from whatever PC made the build.
+    $unwanted = @(Get-ChildItem "$folder\Video QC" -Recurse -File |
+        Where-Object { $_.Name -match 'VirtualKeyboard|^libssl|^libcrypto|qopensslbackend' })
+    if ($unwanted) {
         $failed = $true
-        "FAILED  nothing we can't share: Qt's Virtual Keyboard is inside" | Add-Content $Log
+        "FAILED  nothing we can't share: $($unwanted.Name -join ', ') inside" |
+            Add-Content $Log
     } else {
         "ok      nothing we can't share" | Add-Content $Log
     }

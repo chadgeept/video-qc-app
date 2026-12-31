@@ -23,7 +23,7 @@ from PySide6.QtGui import QGuiApplication, QPainter, QPixmap
 
 from video_qc import __version__
 from video_qc.core.assignment import FILE_ENDING
-from shared import copy_python_license, remove_unused_qt
+from shared import UNUSED_MODULES, copy_python_license, read_me_for, remove_unused_qt
 from video_qc.ui.icon import paint_logo
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -33,8 +33,6 @@ IDENTIFIER = "io.github.chadgeept.video-qc"
 FFMPEG_VERSION = "9.1"
 QT_VERSION = "6.11.3"
 BUILDS = Path.home() / "video-qc-builds"
-# Never used. Leaving them out also leaves out OpenSSL, as the app never goes online.
-UNUSED = ("ssl", "_ssl", "_hashlib", "tkinter", "sqlite3", "readline", "curses")
 
 
 def build(ffmpeg: Path, out: Path) -> Path:
@@ -66,7 +64,7 @@ def build(ffmpeg: Path, out: Path) -> Path:
     ]
     for file in programs:
         options += ["--add-binary", f"{file}:ffmpeg"]
-    for name in UNUSED:
+    for name in UNUSED_MODULES:
         options += ["--exclude-module", name]
     PyInstaller.__main__.run([str(PROJECT / "src/video_qc/ui/app.py"), *options])
 
@@ -75,7 +73,9 @@ def build(ffmpeg: Path, out: Path) -> Path:
     shutil.copytree(out / "work/made" / app.name, app, symlinks=True)
     remove_unused_qt(app)
     describe(app, __version__)
-    shutil.copy2(PROJECT / "packaging/mac/Read me first.txt", folder)
+    (folder / "Read me first.txt").write_text(
+        read_me_for(PROJECT / "packaging/mac/Read me first.txt", __version__),
+        encoding="utf-8")
     licenses = folder / "Licenses"
     licenses.mkdir()
     for name in ("About.txt", "dav1d.txt"):

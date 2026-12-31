@@ -8,25 +8,40 @@ Builds are large, so they go in your home folder and not in the project.
 """
 
 import argparse
+import hashlib
 import os
+import platform
 import shutil
 import subprocess
 from pathlib import Path
 
 import PyInstaller.__main__
+import PySide6
 from PySide6.QtGui import QGuiApplication
 
-from shared import copy_python_license, remove_unused_qt
+from shared import (
+    UNUSED_MODULES, copy_python_license, read_me_for, remove_openssl, remove_unused_qt,
+)
+from video_qc import __version__
 from video_qc.ui.icon import windows_icon
 
 PROJECT = Path(__file__).resolve().parent.parent
 APP = "Video QC"
 LICENSES = PROJECT / "packaging/licenses"
-FFMPEG_VERSION = "n9.1-7-gb19b76de55"  # also named in licenses/About.txt
+# These are also named in licenses/About.txt.
+FFMPEG_VERSION = "n9.1-7-gb19b76de55"
+QT_VERSION = "6.12.1"
+PYTHON_VERSION = "3.13.17"
 
 
 def build(ffmpeg: Path, out: Path) -> Path:
     """Return the finished zip."""
+    using = {"Qt": (PySide6.__version__, QT_VERSION),
+             "Python": (platform.python_version(), PYTHON_VERSION)}
+    for name, (found, expected) in using.items():
+        if found != expected:
+            raise SystemExit(f"Expected {name} {expected}, not {found}. To use another "
+                             "one, update this script and packaging/licenses/About.txt.")
     programs = [ffmpeg / "bin" / f"{name}.exe" for name in ("ffmpeg", "ffprobe")]
     libraries = sorted((ffmpeg / "bin").glob("*.dll"))  # only some copies have these
     needed = [*programs, *libraries]
@@ -36,26 +51,33 @@ def build(ffmpeg: Path, out: Path) -> Path:
     check_ffmpeg(programs[0])
 
     icon = draw_icon_file(out / "work")
-    PyInstaller.__main__.run([
-        str(PROJECT / "src/video_qc/ui/app.py"),
+    options = [
         "--name", APP,
         "--icon", str(icon),
+        "--version-file", str(write_version_file(out / "work")),
         "--windowed",
         "--noconfirm",
+        "--noupx",  # a squeezed program is what virus scanners distrust most
         "--log-level", "WARN",
         "--paths", str(PROJECT / "src"),
         "--distpath", str(out),
         "--workpath", str(out / "work"),
         "--specpath", str(out / "work"),
-    ])
+    ]
+    for name in UNUSED_MODULES:
+        options += ["--exclude-module", name]
+    PyInstaller.__main__.run([str(PROJECT / "src/video_qc/ui/app.py"), *options])
 
     folder = out / APP
     remove_unused_qt(folder)
+    remove_openssl(folder)
     inside = folder / "_internal" / "ffmpeg"
     inside.mkdir()
     for file in needed:
         shutil.copy2(file, inside)
-    shutil.copy2(PROJECT / "packaging/Read me first.txt", folder)
+    (folder / "Read me first.txt").write_text(
+        read_me_for(PROJECT / "packaging/Read me first.txt", __version__),
+        encoding="utf-8")
     shutil.copytree(LICENSES, folder / "Licenses")
     shutil.copy(PROJECT / "LICENSE", folder / "Licenses/Video QC.txt")
     copy_python_license(folder / "Licenses")
@@ -73,6 +95,26 @@ def draw_icon_file(folder: Path) -> Path:
     file = folder / "icon.ico"
     file.write_bytes(windows_icon())
     del app
+    return file
+
+
+def write_version_file(folder: Path) -> Path:
+    """Save what Windows shows about the program when someone asks for its properties."""
+    numbers = (*map(int, __version__.split(".")), 0)
+    file = folder / "version.txt"
+    file.write_text(f"""VSVersionInfo(
+  ffi=FixedFileInfo(filevers={numbers}, prodvers={numbers}),
+  kids=[
+    StringFileInfo([StringTable('040904B0', [
+      StringStruct('FileDescription', '{APP}'),
+      StringStruct('FileVersion', '{__version__}'),
+      StringStruct('ProductName', '{APP}'),
+      StringStruct('ProductVersion', '{__version__}'),
+      StringStruct('OriginalFilename', '{APP}.exe')])]),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])
+  ]
+)
+""", encoding="utf-8")
     return file
 
 
@@ -94,6 +136,9 @@ def main() -> None:
     options = parser.parse_args()
     finished = build(options.ffmpeg, options.out)
     print(f"Built {finished} ({finished.stat().st_size / 1_000_000:.0f} MB)")
+    # A fingerprint of the file. The release notes give it, so anyone can make sure
+    # that the zip they have is the one that was checked.
+    print(f"SHA-256 {hashlib.sha256(finished.read_bytes()).hexdigest()}")
 
 
 if __name__ == "__main__":

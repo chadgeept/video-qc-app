@@ -10,6 +10,15 @@ from pathlib import Path
 NOT_USED = re.compile(
     r"(lib)?(Qt6?(VirtualKeyboard|Quick|Qml|Pdf)|qtvirtualkeyboardplugin|qpdf).*")
 
+# OpenSSL keeps connections to the internet secret, and the app never goes online. On
+# Windows the packaging tool finds Qt's plug-in for it, and then copies whatever OpenSSL
+# files the PC that makes the build happens to have. Those can be old, and from anyone.
+OPENSSL = re.compile(r"(libssl|libcrypto)-.*\.dll|qopensslbackend.*", re.IGNORECASE)
+
+# Modules of Python that the app never uses. Leaving these out also leaves out
+# Python's own copy of OpenSSL.
+UNUSED_MODULES = ("ssl", "_ssl", "_hashlib", "tkinter", "sqlite3", "readline", "curses")
+
 
 def remove_unused_qt(app: Path) -> None:
     """Take out the parts of Qt that the app doesn't use."""
@@ -22,6 +31,22 @@ def remove_unused_qt(app: Path) -> None:
             path.unlink()
         elif path.is_dir():  # not already gone with the folder it was in
             shutil.rmtree(path)
+
+
+def remove_openssl(app: Path) -> None:
+    """Take out every copy of OpenSSL, and the Qt plug-in that would use it."""
+    for path in app.rglob("*"):
+        if path.is_file() and OPENSSL.fullmatch(path.name):
+            path.unlink()
+
+
+def read_me_for(file: Path, version: str) -> str:
+    """The words of a "Read me first" file, with the version in its heading."""
+    words = file.read_text(encoding="utf-8")
+    if not words.startswith("VIDEO QC - "):
+        raise SystemExit(f"{file} no longer starts with its heading. Update "
+                         "packaging/shared.py to match.")
+    return words.replace("VIDEO QC - ", f"VIDEO QC {version} - ", 1)
 
 
 def copy_python_license(folder: Path) -> None:

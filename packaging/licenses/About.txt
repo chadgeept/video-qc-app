@@ -13,7 +13,7 @@ FFmpeg n9.1-7-gb19b76de55
                  (release autobuild-2026-11-30-12-45, win64 lgpl-shared 9.1)
   You can replace it with your own build in "_internal\ffmpeg".
 
-Qt and PySide6
+Qt and PySide6 6.12.1
   The window toolkit, used under the LGPLv3.
   Source code:   https://code.qt.io/cgit/pyside/pyside-setup.git
                  https://download.qt.io/official_releases/qt/
@@ -24,6 +24,13 @@ FFmpeg 9.0.2, which comes inside Qt and plays videos
   Source code:   https://github.com/FFmpeg/FFmpeg/tree/n9.0.2
   You can replace it with your own build in "_internal\PySide6".
 
-Python
+Python 3.13.17
   Used under the Python Software Foundation License, which is in "Python.txt".
   https://docs.python.org/3/license.html
+
+bzip2, XZ Utils (liblzma), mpdecimal and Microsoft's C++ runtime files
+  Small libraries that Python and Qt use. The bzip2 license and Microsoft's terms
+  are in "Python.txt". XZ Utils is free for any use, and mpdecimal is under the
+  2-Clause BSD License.
+  https://sourceware.org/bzip2/, https://tukaani.org/xz/ and
+  https://www.bytereef.org/mpdecimal/
