@@ -45,6 +45,21 @@ The script was tried first on eight clips from the two free films that the app w
 found a fault in the script, which was fixed. Those scores don't count, and the rules and
 the app were not changed because of them.
 
+## Judging the other warnings: decided before the owner heard any
+
+The videos were not checked for mistakes before the test, because the owner didn't know of any.
+So a warning that matches nothing in the answers could still be right. The owner looks at each
+one, on a page made by `review.py`, and picks one answer:
+
+- **Real mistake:** they would fix it. Only these are added to the right warnings.
+- **On purpose:** the app noticed something real, but it was planned. Counted separately.
+- **Wrong:** nothing is there, or nobody would notice.
+- **Not sure:** counted separately, and never as right.
+
+If a warning lists several places, one real mistake is enough. Some of the videos are versions of
+the same film, so the same warning at the same time is judged once and counted for each. Both
+scores are published, before and after.
+
 ## What this can't prove
 
 - Added mistakes are cleaner than real ones, so real ones may be harder to find.
@@ -55,6 +70,8 @@ the app were not changed because of them.
 ```
 python experiments/fair_test/fair_test.py prepare FOLDER_OF_VIDEOS NEW_FOLDER
 python experiments/fair_test/fair_test.py score NEW_FOLDER
+python experiments/fair_test/review.py page RESULT.txt NEW_FOLDER
+python experiments/fair_test/review.py count RESULT.txt ANSWERS.txt
 ```
 
 If a video already has a problem, write it in `notes.csv`, next to the videos, before `prepare`:
