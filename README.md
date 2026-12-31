@@ -1,0 +1,293 @@
+# Video QC
+
+A desktop app that checks a finished video for mistakes before you turn it in or show it
+to an audience.
+
+It is made for high school students and teachers. It explains each problem in plain words,
+plays the moment it happens, and says how to fix it. Videos stay on your computer, and are
+never changed or uploaded.
+
+**Why it exists:** small export mistakes are easy to miss on a laptop and hard to miss on a big
+screen. A gap of one black frame, or a voice that only comes out of the left speaker, can get past
+someone who has watched their own video fifty times.
+
+**New here?** The [quick start](docs/quick_start.md) is one page for students and teachers.
+
+![The results: the picture and timeline on the left, and what to fix on the right](docs/images/review.png)
+
+<sub>Pictured: [*Tears of Steel*](https://mango.blender.org), (CC) Blender Foundation, used
+under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), with mistakes added on
+purpose and the sound turned down a little.</sub>
+
+**Status:** working trial, for Windows and Mac. It hasn't been tried in a classroom yet, but
+there is [a plan](docs/classroom_trial.md) for that.
+
+## Download
+
+Get the zip for your computer from the [latest release](../../releases/latest). It's free, and
+there is nothing else to install.
+
+**Windows** (64-bit): this download isn't ready yet. When it is, it will end in `windows.zip`.
+
+1. Right-click the zip and choose "Extract All". The app won't work from inside the zip.
+2. Open the "Video QC" folder and double-click "Video QC".
+3. Windows may say that it protected your PC. Choose "More info", then "Run anyway".
+
+**Mac** (M1 or newer, with macOS 15 or newer): choose the file that ends in `mac.zip`.
+
+1. Double-click the zip, then drag "Video QC" into your Applications folder.
+2. Double-click it. Your Mac will say that it can't check the app. Close that message, and don't
+   move the app to the Trash.
+3. Open System Settings, then "Privacy & Security". Scroll down and choose "Open Anyway". Your Mac
+   may ask for the password you log in with.
+
+**Why is there a warning?** The app isn't signed, which means that no company has checked who made
+it. Signing costs money, and this is a free trial. Only continue if you downloaded it from this
+page or got it from someone you trust. School computers may block it, so ask your IT staff first.
+
+## What it checks
+
+| It looks for | Such as |
+|---|---|
+| Black flashes | A gap of a few frames between two clips |
+| Black screens and black bars | Bars that don't match, or black on all four sides |
+| Missing sound | Silence in the middle, a silent track or no track |
+| Sound on one side | A microphone recorded only to the left or right |
+| Loudness | Parts much louder or quieter than the rest, or as loud as a file can hold |
+| Your assignment | Length, picture size, frame rate and more, if a teacher sets them |
+
+**It can't catch everything.** It doesn't notice blurry shots, a picture that freezes, spelling
+mistakes, or music that drowns out voices. Always watch your video once more yourself.
+
+## How well it works
+
+The first two rows are one test, the fairest so far: 10 new videos, with the owner's notes written
+before they saw any results. The others test one check each, with a pass mark written down first.
+
+| Check | Mistakes found | Wrong warnings |
+|---|---|---|
+| **All checks on 10 new videos, scored against the notes** | **5 of 8** | **4 of 10 warnings were wrong** |
+| The same test, after the owner listened again | 6 of 9 | 3 of 10 warnings were wrong |
+| Black flashes | 60 of 60 put in on purpose | None in 20 planned fades |
+| Short one-sided sound | 40 of 40 made with a computer voice | None in 27 finished videos, 1 in a 15-minute film |
+
+The score rose because the app warned about a loud sound effect that wasn't in the notes. The owner
+listened again and agreed that it was probably too loud, but called it debatable. Seeing the warning
+may have swayed them, so the first score is the stricter one.
+
+One of the three misses was a spelling mistake, which the app doesn't look for. The other two, and
+the wrong warnings, led to a fix. The app hasn't had another fair test like it since, so nobody
+knows yet how much better it is. Limits for loudness were set using the owner's own videos.
+
+The one-sided check missed its pass mark by that one warning in a film. It was kept, because an
+older part of the check gives the same warning. Other ideas that failed their test were left out:
+finding frozen pictures gave 21 warnings on finished videos, and all of them were wrong.
+
+- [Results](docs/benchmarks.md), including what each test doesn't prove
+- [Experiments](experiments), with the scripts to run them again
+- [Decisions](docs/decisions.md), and the reasons behind them
+
+## How it was made
+
+The project owner is a professional videographer who is learning software development. They
+chose what to build, supplied real videos, and judged which warnings were right. They worked in
+Claude Code, where Claude, an AI assistant, wrote most of the code, suggested limits and ran the
+tests. The app itself has no AI in it: it measures picture and sound with
+[FFmpeg](https://ffmpeg.org).
+
+What kept the AI's work honest:
+
+- **Pass marks before results.** They were saved in Git before each experiment, and not moved
+  after a near miss.
+- **Real videos over test clips.** The frozen picture check passed on two films, then gave 21 wrong
+  warnings on the owner's finished videos. It was taken out.
+- **Fresh reviewers.** AI reviewers that hadn't seen the reasons behind the code looked for faults.
+  Each claim was checked before anything changed.
+- **Using the app.** Trying it by hand found things that hundreds of passing tests had missed.
+
+## Use the app
+
+1. Drop in your finished video, or choose one. The check starts by itself.
+2. Pick a problem to see and hear where it is, why it matters and how to fix it.
+3. Fix it in your editor and export again. Then choose "Check a new version" to see
+   what is fixed.
+
+![A corrected version, with a list of the three problems that are fixed](docs/images/fixed.png)
+
+If a problem is there on purpose, open it and choose "Dismiss, it's fine". It stops
+counting, and you can put it back. Open "Video details" for the picture size, frame rate
+and format. Results are forgotten when you close the app, unless you save a report.
+
+## Check a whole folder
+
+Choose "Check a whole folder", or drop the folder on the window. Folders inside it are
+checked too. You get one list, in name order, that shows which videos need a look. Pick
+one to see its results, then go back to the list. You don't have to wait for the rest.
+
+![A list of seven videos, five of which need a look](docs/images/folder.png)
+
+If an assignment is open, every video is checked against it. A file that can't be read
+is listed with the reason, and doesn't stop the others.
+
+Choose "Save report" to keep the list as a web page that you can print or share. It has
+students' names in it, so nothing is saved unless you choose to.
+
+![A saved report that says what to fix in each video](docs/images/report.png)
+
+## Set up an assignment
+
+**Teachers:** on the first page, choose "Add an assignment", then "Make one for your
+class". Set the length, picture size or shape, frame rate and sound you want, and leave
+out anything that doesn't matter. You can also ask for a loudness, a highest peak, mono or stereo, and no black bars. Save
+the file, then share it the way you share a handout.
+
+**Students:** open the assignment file, or drop it on the window. Then check your
+video as usual. The results say what matches and how to fix what doesn't.
+
+The file ends in `.videoqc`. It holds only the assignment's name and settings, with
+nothing about students or their videos. Open it again each time you start the app.
+
+# For developers
+
+## Setup (Windows)
+
+You need Python 3.13 and FFmpeg installed. In PowerShell, go to the project folder first.
+Then run these one at a time.
+
+```
+py -3.13 -m venv "$HOME\venvs\video-qc"
+& "$HOME\venvs\video-qc\Scripts\python.exe" -m pip install -e ".[dev]"
+```
+
+The first line makes a private Python setup for this project. The second installs the
+project and its test tool into it. Run the second line again whenever the project needs
+something new.
+
+To open the app, double-click `Open Video QC.bat`.
+
+## Setup (Mac)
+
+You need [Homebrew](https://brew.sh). In Terminal, go to the project folder first. Then
+run these one at a time.
+
+```
+brew install python@3.13 ffmpeg
+python3.13 -m venv ~/venvs/video-qc
+~/venvs/video-qc/bin/python -m pip install -e ".[dev]"
+```
+
+To open the app, run `~/venvs/video-qc/bin/video-qc`.
+
+The commands below are written for Windows, from the project folder. On a Mac, use
+`~/venvs/video-qc/bin/python` in place of the `python.exe` path.
+
+## Run the tests
+
+```
+& "$HOME\venvs\video-qc\Scripts\python.exe" -m pytest
+```
+
+They make their own small clips, so no student videos are needed.
+
+## How the code is laid out
+
+| Folder | What it does |
+|---|---|
+| `src/video_qc/media` | Runs FFmpeg and measures the picture and sound |
+| `src/video_qc/checks` | Decides which measurements are a problem, one file for each check |
+| `src/video_qc/core` | What a finding and an assignment are, and comparing specs |
+| `src/video_qc/ui` | The window. `wording.py` holds the words for each problem |
+| `experiments` | Tests of ideas, including those that failed |
+| `packaging` | Builds and checks the Windows and Mac apps |
+
+## Use the command line
+
+Give it a video to read its specs. To compare them with what you expect, add any of these.
+To look for picture and sound problems, add `--scan`.
+
+```
+& "$HOME\venvs\video-qc\Scripts\python.exe" -m video_qc "C:\path\to\video.mov" --resolution 3840x2160 --fps 23.976 --sample-rate 48 --scan
+```
+
+Each spec is marked "met", "NOT MET", or "REVIEW" when the file can't settle it,
+such as a frame rate that may be variable.
+
+Black mid-video is marked "REVIEW", even if it is one frame. Flashes of up to 5
+frames are listed first, as likely gaps between clips. That includes flashes
+behind a caption or logo. If the picture fades smoothly into and out of such short black,
+it is only a "note". Longer black is listed as a possible fade.
+
+One second or more with no sound at all is marked "REVIEW", and so is a video with
+a silent sound track or none.
+
+Sound that is much louder or quieter than the rest, or as loud as a file can hold, is
+marked "REVIEW" too. Pauses between lines are not reported.
+
+A second or more of sound from only the left or right side is also marked "REVIEW", and so
+is sound that is much louder on one side for ten seconds or more. If the other side has a
+faint hiss, a part under about 3 seconds can be missed. Surround sound gets a "note" that says
+its sides weren't compared.
+
+Black bars are only a "note" if they match, because many films have them on purpose. Bars
+that don't match, or black on all four sides, are marked "REVIEW".
+
+Black at the very start or end is only a "note". So is silence there, up to 5
+seconds. Timecodes count from 00:00:00:00.
+
+## Build the Windows app
+
+This makes a zip that runs on a Windows PC without Python or FFmpeg installed.
+
+First, download [this FFmpeg copy](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip)
+and unzip it. The build only accepts this one, because its license lets us share it
+and `packaging/licenses` describes it.
+
+Install the packaging tool once, then build:
+
+```
+& "$HOME\venvs\video-qc\Scripts\python.exe" -m pip install -e ".[package]"
+& "$HOME\venvs\video-qc\Scripts\python.exe" packaging\build_windows.py --ffmpeg "C:\path\to\the\unzipped\folder"
+```
+
+The zip goes in `video-qc-builds` in your home folder. Then check it the way a
+student would use it, with Python and FFmpeg hidden from it. The app's windows open
+on a hidden desktop, so they stay out of your way:
+
+```
+powershell -ExecutionPolicy Bypass -File packaging\check_windows.ps1
+```
+
+## Build the Mac app
+
+This makes a zip that runs on a Mac with an Apple chip and macOS 15 or newer, without
+Python or FFmpeg installed. Do it on a Mac, from the project folder.
+
+First, download these into one folder. The script only accepts these exact files:
+
+- [Python 3.13.17](https://www.python.org/ftp/python/3.13.17/python-3.13.17-macos11.pkg)
+  (don't open it, because it doesn't need installing)
+- [FFmpeg 9.1, source code](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz)
+- [dav1d 1.6.0, source code](https://downloads.videolan.org/pub/videolan/dav1d/1.6.0/dav1d-1.6.0.tar.xz)
+
+Then get ready. You only need to do this once, and it takes a minute or two:
+
+```
+bash packaging/prepare_mac.sh ~/Downloads
+```
+
+Build the app, then check it the way a student would use it. Its window shows for a few
+seconds:
+
+```
+~/video-qc-builds/python-mac/venv/bin/python packaging/build_mac.py
+bash packaging/check_mac.sh
+```
+
+The zip goes in `video-qc-builds` in your home folder.
+
+## License
+
+The code has the [MIT license](LICENSE), so you can use, change and share it if you keep the
+copyright notice. The film in the pictures has [its own license](https://creativecommons.org/licenses/by/3.0/).
+The apps also include FFmpeg, Qt and Python, which have theirs, listed for
+[Windows](packaging/licenses/About.txt) and [Mac](packaging/mac/About.txt).

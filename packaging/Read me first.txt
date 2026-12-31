@@ -1,0 +1,21 @@
+VIDEO QC - TRIAL VERSION
+
+Checks a finished video before you turn it in.
+
+TO START
+1. Unzip the whole folder first. In File Explorer, right-click the zip file and
+   choose "Extract All". The app will not work from inside the zip.
+2. Open the "Video QC" folder and double-click "Video QC".
+
+IF WINDOWS SHOWS A WARNING
+This trial is not signed yet, so Windows may say it protected your PC. Only
+continue if you got this file from your teacher, or from Video QC's own page on
+GitHub. On a school computer, ask your teacher or IT staff. On your own PC:
+1. Choose "More info".
+2. Choose "Run anyway". If you can't see it, this PC doesn't allow unsigned apps.
+
+YOUR VIDEOS
+They stay on this computer. They are never changed or uploaded.
+
+OTHER SOFTWARE INSIDE
+Video QC uses FFmpeg, Qt and Python. The "Licenses" folder has the details.

@@ -1,0 +1,29 @@
+SOFTWARE THAT VIDEO QC USES
+
+Video QC includes these programs. They belong to their own authors, and Video QC
+does not change them, but leaves out parts of Qt that it doesn't need. The full license
+texts are next to this file. The source code of FFmpeg is also on the page that Video QC is
+downloaded from, next to the download.
+
+FFmpeg n9.1-7-gb19b76de55
+  This software uses libraries from the FFmpeg project under the LGPLv3.
+  Source code:   https://github.com/FFmpeg/FFmpeg/tree/b19b76de55
+  How it was built, and the source of the libraries inside it:
+                 https://github.com/FFmpeg-Builds/FFmpeg-Builds
+                 (release autobuild-2026-11-30-12-45, win64 lgpl-shared 9.1)
+  You can replace it with your own build in "_internal\ffmpeg".
+
+Qt and PySide6
+  The window toolkit, used under the LGPLv3.
+  Source code:   https://code.qt.io/cgit/pyside/pyside-setup.git
+                 https://download.qt.io/official_releases/qt/
+  You can replace it with your own build in "_internal\PySide6".
+
+FFmpeg 9.0.2, which comes inside Qt and plays videos
+  This software uses libraries from the FFmpeg project under the LGPLv2.1 or later.
+  Source code:   https://github.com/FFmpeg/FFmpeg/tree/n9.0.2
+  You can replace it with your own build in "_internal\PySide6".
+
+Python
+  Used under the Python Software Foundation License, which is in "Python.txt".
+  https://docs.python.org/3/license.html

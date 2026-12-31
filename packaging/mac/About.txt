@@ -1,0 +1,42 @@
+SOFTWARE THAT VIDEO QC USES
+
+Video QC includes these programs. They belong to their own authors, and Video QC
+does not change them, but leaves out parts of Qt that it doesn't need. The full license
+texts are next to this file. The source code of FFmpeg is also on the page that Video QC is
+downloaded from, next to the download.
+
+To see the files named below, right-click "Video QC" and choose "Show Package
+Contents". After replacing one, sign the app again with this Terminal command:
+  codesign --force --deep --sign - "Video QC.app"
+
+FFmpeg 9.1
+  This software uses libraries from the FFmpeg project under the LGPLv3. FFmpeg
+  offers them under the LGPLv2.1 or any later version.
+  Source code:   https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+  How it was built: packaging/prepare_mac.sh in the Video QC project. The
+                 settings are also shown by running "ffmpeg -version".
+  You can replace it with your own build in "Contents/Frameworks/ffmpeg".
+
+dav1d 1.6.0, which FFmpeg uses to read AV1 video
+  Used under the 2-Clause BSD License, which is in "dav1d.txt".
+  https://code.videolan.org/videolan/dav1d
+
+Qt and PySide6 6.11.3
+  The window toolkit, used under the LGPLv3.
+  Source code:   https://code.qt.io/cgit/pyside/pyside-setup.git
+                 https://download.qt.io/official_releases/qt/
+  You can replace it with your own build in "Contents/Frameworks/PySide6".
+
+FFmpeg 7.1.5, which comes inside Qt and plays videos
+  This software uses libraries from the FFmpeg project under the LGPLv2.1 or later.
+  Source code:   https://github.com/FFmpeg/FFmpeg/tree/n7.1.5
+  You can replace it with your own build in "Contents/Frameworks/PySide6".
+
+Python 3.13.17
+  Used under the Python Software Foundation License, which is in "Python.txt".
+  https://docs.python.org/3/license.html
+
+XZ Utils (liblzma) and mpdecimal
+  Small libraries that Python uses. Under the BSD Zero Clause License and the
+  2-Clause BSD License.
+  https://tukaani.org/xz/ and https://www.bytereef.org/mpdecimal/

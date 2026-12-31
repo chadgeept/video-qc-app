@@ -1,0 +1,14 @@
+# Python working files
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+
+# Video files never belong in the project history
+*.mov
+*.mp4
+*.mxf
+*.mkv
