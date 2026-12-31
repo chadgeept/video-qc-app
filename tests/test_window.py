@@ -7,6 +7,7 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+import re
 import subprocess
 import time
 from contextlib import suppress
@@ -19,7 +20,7 @@ from PySide6.QtGui import QDropEvent, QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QPushButton
 
-from video_qc import batch
+from video_qc import __version__, batch
 from video_qc.checks.black import check_black
 from video_qc.checks.silence import check_silence
 from video_qc.compare import fixed
@@ -899,6 +900,14 @@ def test_help_can_be_read_on_a_small_screen(window):
         assert label.height() >= label.heightForWidth(label.width()), label.text()
     close = help_window.findChild(QPushButton, "main")
     assert close.geometry().bottom() < 400
+    help_window.close()
+
+
+def test_help_says_which_version_this_is(window):
+    # A teacher has to be able to tell a student which version to use.
+    help_window = HelpWindow(window)
+    assert f"Video QC {__version__}" in words_on(help_window)
+    assert re.fullmatch(r"\d+\.\d+\.\d+", __version__)
     help_window.close()
 
 

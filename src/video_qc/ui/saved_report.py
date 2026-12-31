@@ -8,6 +8,7 @@ with HTML in it must show up as plain words.
 from datetime import date
 from html import escape
 
+from video_qc import __version__
 from video_qc.batch import Result
 from video_qc.core.findings import Finding
 from video_qc.core.units import clock
@@ -48,6 +49,8 @@ def make_page(title: str, videos: list[tuple[str, Result | None]], on: date) -> 
                        if result is not None and not isinstance(result, str)), None)
     if assignment:
         facts.append(f"Assignment: {assignment.name} ({wording.summary(assignment)})")
+    # A newer version can find more, so two reports on one video can differ.
+    facts.append(f"Made with Video QC {__version__}")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>

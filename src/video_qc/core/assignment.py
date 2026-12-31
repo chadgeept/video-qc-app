@@ -8,6 +8,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from video_qc import __version__
 from video_qc.core.specs import ExpectedSpecs
 from video_qc.core.units import (
     clock, format_channels, parse_frame_rate, parse_length, parse_resolution, parse_shape,
@@ -101,7 +102,7 @@ def load_assignment(path: str | Path) -> Assignment:
     if data["format"] != FORMAT or data.keys() - SETTINGS - {"format", "name"}:
         raise AssignmentError(
             f"{path.name} was made with a different version of Video QC. Ask "
-            "your teacher which version to use."
+            f"your teacher which version to use. This is version {__version__}."
         )
     try:
         return _read(data)

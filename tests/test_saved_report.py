@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QFileDialog
 
 from test_batch import wait_for_list
 from test_window import INFO, loud, make_clip, window  # noqa: F401 (window is a fixture)
+from video_qc import __version__
 from video_qc.batch import check_one
 from video_qc.core.assignment import Assignment
 from video_qc.core.specs import ExpectedSpecs
@@ -48,6 +49,8 @@ def test_says_what_to_fix_in_each_video(tmp_path):
                   "Not checked"):
         assert words in page.text
     assert "Pick a video" not in page.text  # that only makes sense in the app
+    # Two reports can disagree because two versions made them.
+    assert f"Made with Video QC {__version__}" in page.text
 
 
 def test_lists_every_time_a_problem_repeats():

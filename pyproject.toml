@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "video-qc"
-version = "0.2.0"
+dynamic = ["version"]  # written once, in src/video_qc/__init__.py
 description = "Checks a finished student video before it is turned in"
 requires-python = ">=3.10"
 license = "MIT"
@@ -22,6 +22,9 @@ video-qc = "video_qc.ui.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "video_qc.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

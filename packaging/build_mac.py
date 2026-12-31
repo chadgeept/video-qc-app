@@ -12,7 +12,6 @@ import os
 import plistlib
 import shutil
 import subprocess
-import tomllib
 from pathlib import Path
 
 import PyInstaller.__main__
@@ -22,6 +21,7 @@ from macholib.MachO import MachO
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QGuiApplication, QPainter, QPixmap
 
+from video_qc import __version__
 from video_qc.core.assignment import FILE_ENDING
 from shared import copy_python_license, remove_unused_qt
 from video_qc.ui.icon import paint_logo
@@ -51,8 +51,6 @@ def build(ffmpeg: Path, out: Path) -> Path:
     folder = out / APP  # what people see when they open the zip
     if folder.exists():
         shutil.rmtree(folder)
-    details = tomllib.loads((PROJECT / "pyproject.toml").read_text(encoding="utf-8"))
-    version = details["project"]["version"]
     options = [
         "--name", APP,
         "--icon", str(draw_icon_file(out / "work")),
@@ -76,7 +74,7 @@ def build(ffmpeg: Path, out: Path) -> Path:
     app = folder / f"{APP}.app"
     shutil.copytree(out / "work/made" / app.name, app, symlinks=True)
     remove_unused_qt(app)
-    describe(app, version)
+    describe(app, __version__)
     shutil.copy2(PROJECT / "packaging/mac/Read me first.txt", folder)
     licenses = folder / "Licenses"
     licenses.mkdir()

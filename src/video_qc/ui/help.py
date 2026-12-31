@@ -3,6 +3,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QFrame, QScrollArea, QVBoxLayout, QWidget
 
+from video_qc import __version__
 from video_qc.ui.widgets import button, text
 
 ANSWERS = [
@@ -50,6 +51,8 @@ class HelpWindow(QDialog):
             layout.addWidget(text(question, "strong"))
             layout.addWidget(text(answer, "soft"))
             layout.addSpacing(10)
+        # So that a teacher can tell a class which version to use.
+        layout.addWidget(text(f"Video QC {__version__}", "softSmall"))
         scroll = QScrollArea()  # for small screens
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)

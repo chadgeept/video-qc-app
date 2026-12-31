@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from video_qc import __version__
 from video_qc.core.assignment import (
     Assignment, AssignmentError, load_assignment, save_assignment,
 )
@@ -73,8 +74,9 @@ def test_a_rule_this_version_does_not_know_is_never_skipped(change, tmp_path):
     file = tmp_path / "new.videoqc"
     file.write_text(json.dumps(
         {"format": 1, "name": "A", "needs_sound": True} | change))
-    with pytest.raises(AssignmentError, match="different version"):
+    with pytest.raises(AssignmentError, match="different version") as told:
         load_assignment(file)
+    assert f"This is version {__version__}." in str(told.value)
 
 
 def test_a_missing_file_is_explained(tmp_path):
