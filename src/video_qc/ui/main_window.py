@@ -390,7 +390,7 @@ class MainWindow(QMainWindow):
         places = self.many.places
         folder = Path(places[0])
         self.list_name = folder.name if len(places) == 1 and folder.is_dir() else ""
-        self.batch.show_videos(videos)
+        self.batch.show_videos(videos, self.many.others)
 
     def _list_can_go(self) -> bool:
         """Offer to save a list before it is lost. False means: keep everything."""
@@ -428,7 +428,8 @@ class MainWindow(QMainWindow):
         """Save the list, say so, and return whether it worked."""
         try:
             path.write_text(
-                make_page(self._report_title(), self.batch.videos, date.today()),
+                make_page(self._report_title(), self.batch.videos, date.today(),
+                          self.batch.skipped),
                 encoding="utf-8", errors="replace")  # Macs allow very odd names
         except OSError:
             self.batch.words.setText(
@@ -448,6 +449,7 @@ class MainWindow(QMainWindow):
 
     def _many_finished(self) -> None:
         stopped, found = self.many.should_stop(), self.many.found_any
+        others = self.many.others
         self.many.deleteLater()
         self.many = None
         # Someone may be looking at one of the videos. Don't take them away from it.
@@ -466,8 +468,9 @@ class MainWindow(QMainWindow):
             self.go_to_start()
         else:
             self.error.show_error(
-                "Video QC looked in that folder, and in the folders inside it. Go back "
-                "to the start to choose a different folder.",
+                "Video QC looked in that folder, and in the folders inside it. "
+                + (wording.skipped_files(others) if others else
+                   "Go back to the start to choose a different folder."),
                 "There are no videos there")
             self.show_page(self.error)
             self.error.again.setFocus()

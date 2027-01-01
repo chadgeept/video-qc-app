@@ -79,6 +79,29 @@ def test_looking_for_videos_can_be_stopped(class_folder):
         find_videos([class_folder], lambda: True)
 
 
+def unknown(folder):
+    others = []
+    find_videos([folder], on_other=lambda path: others.append(path.name))
+    return sorted(others)
+
+
+def test_files_that_could_be_videos_are_counted(class_folder):
+    for name in ("tape.m2t", "old.QT", "web.divx", "no ending", "half.mp4.part"):
+        (class_folder / name).write_text("")
+    assert unknown(class_folder) == ["half.mp4.part", "no ending", "old.QT", "tape.m2t",
+                                     "web.divx"]
+
+
+def test_ordinary_and_hidden_files_are_not_counted(class_folder):
+    for name in (".DS_Store", "._tape.m2t", "Thumbs.db", "desktop.ini", "Script.DOCX",
+                 "photo.JPG", "song.mp3", "film.prproj", "rules.videoqc", "class.zip"):
+        (class_folder / name).write_text("")
+    for hidden in (".cache", "Ana.imovielibrary"):
+        (class_folder / hidden).mkdir()
+        (class_folder / hidden / "CurrentVersion.flexolibrary").write_text("")
+    assert unknown(class_folder) == []
+
+
 @pytest.mark.parametrize("ending", [
     ".mpg", ".mpeg", ".m2ts", ".ts", ".3gp", ".flv", ".ogv", ".vob", ".MPG"])
 def test_older_and_camera_kinds_of_video_are_found_too(tmp_path, ending):
@@ -418,3 +441,40 @@ def test_a_list_can_still_be_opened_after_checking_one_video(
     window.start.last_list.click()
     assert window.pages.currentWidget() is window.batch
     assert len(rows(window)) == 4
+
+
+def test_the_list_and_the_report_say_how_many_files_were_not_checked(
+        window, tmp_path):  # noqa: F811
+    folder = tmp_path / "Period 3"
+    folder.mkdir()
+    make_clip(folder / "a.mp4")
+    for name in ("tape.m2t", "no ending", "notes.txt"):
+        (folder / name).write_text("")
+    window.check_many([str(folder), str(folder)])  # twice, but counted once
+    assert window.batch.others.isHidden()  # not known yet
+    wait_for_list(window)
+    assert window.batch.title.text() == "No problems found in 1 video"
+    assert not window.batch.others.isHidden()
+    assert window.batch.others.text() == (
+        "2 other files were not checked. If one is a video, drop it on the window by itself.")
+    assert window.write_report(tmp_path / "report.html")
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert "2 other files were not checked, because Video QC didn&#x27;t recognize them." in page
+
+
+def test_nothing_is_said_when_every_file_was_checked_or_is_ordinary(
+        window, class_folder, tmp_path):  # noqa: F811
+    window.check_many([str(class_folder)])
+    wait_for_list(window)
+    assert window.batch.others.isHidden()
+    window.write_report(tmp_path / "report.html")
+    assert "other file" not in (tmp_path / "report.html").read_text(encoding="utf-8")
+
+
+def test_a_folder_with_only_unknown_files_says_so(window, tmp_path):  # noqa: F811
+    (tmp_path / "tape.m2t").write_text("")
+    window.check_many([str(tmp_path)])
+    wait_for_list(window)
+    assert window.error.title.text() == "There are no videos there"
+    assert "1 other file was not checked. If it is a video, drop it" in (
+        window.error.words.text())

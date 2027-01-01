@@ -12,6 +12,8 @@ The dates and downloads are on the [releases page](../../releases).
 
 **Safer**
 
+- **A folder check says how many files it skipped,** if they could be videos. So does a saved report.
+  Ordinary documents, photos and hidden files aren't counted.
 - **A student's folder that can't be opened is listed,** with the reason. Before, it was left out of the
   list and the report.
 

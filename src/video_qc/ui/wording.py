@@ -217,6 +217,15 @@ def batch_headline(total: int, checked: int, fix: int, check: int,
     return title, f"{listed}. Pick a video to see more."
 
 
+def skipped_files(number: int, in_app: bool = True) -> str:
+    """Files in a folder that could be videos, but have an unknown ending or none."""
+    it, them = ("it", "it") if number == 1 else ("one", "them")
+    words = f"{_count(number, 'other file')} {'was' if number == 1 else 'were'} not checked"
+    if in_app:  # a file that is chosen by hand is always tried
+        return f"{words}. If {it} is a video, drop it on the window by itself."
+    return f"{words}, because Video QC didn't recognize {them}."
+
+
 def _to_do(fix: int, check: int) -> str:
     return " and ".join(f"{number} to {word}" for number, word in
                         ((fix, "fix"), (check, "check")) if number)

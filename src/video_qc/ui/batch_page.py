@@ -60,9 +60,11 @@ class BatchPage(QWidget):
         self.results: list[Result | None] = []
         self.opened: VideoRow | None = None  # the last one someone looked at
         self.saved = False  # as a report, the way the list is now
+        self.skipped = 0  # files that could be videos, but were not checked
 
         self.title = text(name="title")
         self.words = text(name="soft")
+        self.others = text(name="soft")  # how many files were not checked
         self.stop = button("Stop", stop)
         self.save = button("Save report", save)
         self.bar = QProgressBar()
@@ -102,6 +104,7 @@ class BatchPage(QWidget):
         heading.setSpacing(4)
         heading.addWidget(self.title)
         heading.addWidget(self.words)
+        heading.addWidget(self.others)
         top.addLayout(heading, stretch=1)
         for made in (self.stop, self.save):
             top.addWidget(made, alignment=Qt.AlignmentFlag.AlignTop)
@@ -127,6 +130,7 @@ class BatchPage(QWidget):
             self.scroll.widget().hide()
         self.title.setText("Looking for videos")
         self.words.setText("")
+        self.others.hide()
         self.bar.setRange(0, 0)
         self.bar.show()
         self.stop.setText("Stop")
@@ -134,7 +138,8 @@ class BatchPage(QWidget):
         self.save.hide()
         self.filters.hide()
 
-    def show_videos(self, videos: list[tuple[Path, str]]) -> None:
+    def show_videos(self, videos: list[tuple[Path, str]], skipped: int = 0) -> None:
+        self.skipped = skipped
         self.paths = [path for path, _ in videos]
         self.results = [None] * len(videos)
         self.opened = None
@@ -204,6 +209,8 @@ class BatchPage(QWidget):
             levels.count("check"), failed)
         self.title.setText(title)
         self.words.setText(words)
+        self.others.setText(wording.skipped_files(self.skipped))
+        self.others.setVisible(self.skipped > 0)
         needed = len(levels) - levels.count("ok")
         self.needed.setText(f"Needs a look ({needed})")
         self.filters.setVisible(0 < needed < len(self.rows))

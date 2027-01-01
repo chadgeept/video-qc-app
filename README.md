@@ -154,7 +154,8 @@ one to see its results, then go back to the list. You don't have to wait for the
 ![A list of seven videos, five of which need a look](docs/images/folder.png)
 
 If an assignment is open, every video is checked against it. A file that can't be read
-is listed with the reason, and doesn't stop the others.
+is listed with the reason, and doesn't stop the others. If the folder has other files that could
+be videos, such as one with no ending in its name, the app says how many it didn't check.
 
 Choose "Save report" to keep the list as a web page that you can print or share. It has
 students' names in it, so nothing is saved unless you choose to. If you close the app or check

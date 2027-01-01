@@ -68,11 +68,14 @@ class BatchWorker(Stoppable):
         self.places = places
         self.assignment = assignment
         self.found_any = False  # read once it has finished
+        self.others = 0  # files that could be videos, but are not checked
 
     def run(self) -> None:
         stop = self.should_stop
         try:
-            videos = find_videos(self.places, stop)
+            others = set()  # one folder can be inside another
+            videos = find_videos(self.places, stop, others.add)
+            self.others = len(others - {path for path, _ in videos})
             self.found_any = bool(videos)
             self.found.emit(videos)
             for number, (path, _) in enumerate(videos):

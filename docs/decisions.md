@@ -858,6 +858,14 @@ is stored as lasting for many seconds isn't reported, because it looks the same 
 20 videos aren't student work, and some are versions of the same clip, so watch for wrong warnings in the
 classroom trial.
 
+## 2027-01-01: Saying how many files a folder check skipped
+
+- **Why:** a video with an unusual ending, such as .m2t or none at all, was skipped without a word. That looks
+  the same as a video with no problems.
+- **Only a number, on one line.** Files that are known not to be videos, such as documents, photos, music,
+  editing projects and hidden files, aren't counted, or the line would show for almost every class.
+- Any file can still be tried by dropping it on the window by itself.
+
 Claude found both problems, chose the limit and the words, and wrote the code and tests. The owner decides
 whether they are released.
 

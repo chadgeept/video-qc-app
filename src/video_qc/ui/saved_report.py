@@ -33,8 +33,12 @@ p + section { margin-top: 16px; }
 """
 
 
-def make_page(title: str, videos: list[tuple[str, Result | None]], on: date) -> str:
-    """title says which videos these are. A result of None means it wasn't checked."""
+def make_page(title: str, videos: list[tuple[str, Result | None]], on: date,
+              skipped: int = 0) -> str:
+    """title says which videos these are. A result of None means it wasn't checked.
+
+    skipped is how many other files could be videos, but were not checked.
+    """
     results = [wording.batch_result(result) for _, result in videos
                if result is not None]
     failed = sum(isinstance(result, str) for _, result in videos)
@@ -65,6 +69,7 @@ def make_page(title: str, videos: list[tuple[str, Result | None]], on: date) -> 
 <h1>{escape(title)}</h1>
 {"".join(f'<p class="soft">{escape(fact)}</p>' for fact in facts)}
 <p><strong>{escape(headline)}.</strong> {escape(words)}</p>
+{f"<p>{escape(wording.skipped_files(skipped, in_app=False))}</p>" if skipped else ""}
 <p class="soft">Video QC can't catch everything, and some of these may be on purpose.</p>
 {"".join(_video(name, result) for name, result in videos)}
 </body>

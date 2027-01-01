@@ -17,6 +17,28 @@ VIDEO_ENDINGS = (
     ".m2ts", ".ts", ".mpg", ".mpeg", ".m2v", ".vob", ".3gp", ".3g2", ".flv", ".f4v",
     ".ogv", ".asf", ".dv", ".mod", ".tod")
 
+# These are never a finished video, so nobody needs to hear that they weren't checked.
+ORDINARY_ENDINGS = (
+    # Documents, and an assignment for this app
+    ".txt", ".rtf", ".pdf", ".doc", ".docx", ".odt", ".pages", ".md", ".html", ".htm",
+    ".xls", ".xlsx", ".ods", ".csv", ".numbers", ".ppt", ".pptx", ".odp", ".key",
+    ".gdoc", ".gsheet", ".gslides", ".epub", ".fountain", ".fdx", ".videoqc",
+    # Pictures
+    ".jpg", ".jpeg", ".png", ".gif", ".heic", ".heif", ".webp", ".bmp", ".tif", ".tiff",
+    ".svg", ".psd", ".ai", ".dng", ".cr2", ".cr3", ".nef", ".arw",
+    # Sound, captions and fonts
+    ".mp3", ".wav", ".m4a", ".aac", ".aif", ".aiff", ".flac", ".ogg", ".opus", ".wma",
+    ".srt", ".vtt", ".ttf", ".otf",
+    # Projects, and the small files that editors and cameras make
+    ".prproj", ".aep", ".drp", ".drt", ".fcpxml", ".wfp", ".veg", ".kdenlive", ".mlt",
+    ".osp", ".cube", ".mogrt", ".pek", ".pkf", ".cfa", ".ims", ".xmp", ".thm", ".lrv",
+    ".bak", ".tmp", ".log", ".ini", ".json", ".xml", ".db",
+    # Everything else
+    ".zip", ".rar", ".7z", ".dmg", ".pkg", ".exe", ".msi", ".lnk", ".url", ".webloc")
+
+# A Mac shows these as one file, but they are folders full of an editor's own files.
+LIBRARIES = (".fcpbundle", ".imovielibrary", ".photoslibrary", ".app")
+
 UNEXPECTED = ("Something unexpected went wrong while checking this video. It may be a "
               "kind of file that Video QC can't read yet.")
 
@@ -30,13 +52,16 @@ Result = Report | str  # a string says why a video couldn't be checked
 
 
 def find_videos(
-    places: Iterable[str | Path], should_stop: Callable[[], bool] = lambda: False
+    places: Iterable[str | Path], should_stop: Callable[[], bool] = lambda: False,
+    on_other: Callable[[Path], None] = lambda path: None,
 ) -> list[tuple[Path, str]]:
     """Find every video in some files and folders, with a name to show for each.
 
     Folders inside folders count too, because class downloads often have one for
     each student. The name then includes the folder. A folder that can't be opened is in
     the list too, or the videos in it would seem to be fine.
+
+    on_other is told about each file that is left out and could be a video.
     """
     places = [Path(place) for place in places]
     # Two classes can both have an "ana.mp4", so say which folder each one is in.
@@ -59,10 +84,17 @@ def find_videos(
             # Names that start with a dot are hidden files, which Macs make a lot of.
             inside[:] = [name for name in inside if not name.startswith(".")
                          and name not in NOT_FOR_PEOPLE]
+            in_library = any(part.lower().endswith(LIBRARIES) for part in Path(folder).parts)
             for name in files:
-                if name.lower().endswith(VIDEO_ENDINGS) and not name.startswith("."):
-                    path = Path(folder, name)
+                if name.startswith("."):
+                    continue
+                path = Path(folder, name)
+                if name.lower().endswith(VIDEO_ENDINGS):
                     found.setdefault(path, path.relative_to(top).as_posix())
+                # "Icon\r" is how a Mac keeps a folder's own icon.
+                elif not (name.lower().endswith(ORDINARY_ENDINGS) or name == "Icon\r"
+                          or in_library):
+                    on_other(path)
     return sorted(found.items(), key=lambda item: item[1].lower())
 
 
