@@ -207,12 +207,13 @@ def test_command_line_scan(tmp_path, capsys):
     assert "REVIEW  00:00:01:06  1 frame (0.04 s)  flash of black" in output
     assert "likely a gap between clips" in output
     assert ("Result: REVIEW (checked: frame rate, black frames, "
-            "black bars, sound on one side, silence, loudness)") in output
+            "black bars, ending, sound on one side, silence, loudness)") in output
 
     assert main([str(make_clip(tmp_path / "b.mp4", "lt(n,5)", sound=True)), "--scan"]) == 0
     output = capsys.readouterr().out
     assert "note    00:00:00:00  5 frames" in output
-    assert "Result: PASS (checked: black frames, black bars, sound on one side, silence, loudness)" in output
+    assert ("Result: PASS (checked: black frames, black bars, ending, sound on one side, "
+            "silence, loudness)") in output
 
 
 @pytest.mark.parametrize("frame, rate, expected", [

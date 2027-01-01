@@ -244,7 +244,7 @@ def test_every_kind_that_a_check_can_report_has_words():
     kinds = set(re.findall(r'"([a-z]+(?:_[a-z]+)+)"', code)) | SINGLE_WORD_KINDS
     for start in re.findall(r'f"([a-z]+_)\{side\}"', code):  # such as only_left
         kinds |= {f"{start}left", f"{start}right"}
-    assert len(kinds) == 29, "a kind was added or removed, so check its words too"
+    assert len(kinds) == 30, "a kind was added or removed, so check its words too"
     place = Section(30, 90, 1.0, 3.0)
     for kind in sorted(kinds):
         card = wording.describe(Finding("Sound", kind, Outcome.REVIEW, "", place), INFO)
