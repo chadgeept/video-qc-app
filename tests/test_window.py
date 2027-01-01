@@ -28,7 +28,7 @@ from video_qc.core.assignment import Assignment
 from video_qc.core.findings import Finding, Outcome, Section
 from video_qc.core.specs import ExpectedSpecs, Measured, compare_specs
 from video_qc.media.black import BlackScan
-from video_qc.media.probe import AudioInfo, MediaInfo
+from video_qc.media.probe import AudioInfo, MediaInfo, read_media_info
 from video_qc.media.sound import SoundScan
 from video_qc.media.preview import grab_still, read_wave
 from video_qc.scan import Report
@@ -946,3 +946,16 @@ def test_a_dismissed_problem_is_not_red(window):
     [label] = [label for label in window.review.findChildren(QLabel)
                if label.text() == "Dismissed"]
     assert label.property("tone") == "quiet"
+
+
+def test_a_video_that_does_not_say_how_long_it_is(window, tmp_path):
+    # Recordings made in a web browser are often saved like this.
+    video = tmp_path / "recording.mkv"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=4",
+         "-c:v", "mpeg4", "-live", "1", str(video)], check=True)
+    assert read_media_info(video).duration is None
+    window.check(str(video))
+    wait_for_result(window)
+    assert window.last.info.duration == pytest.approx(4, abs=0.1)
+    assert window.review.time.text().endswith("of 0:04")

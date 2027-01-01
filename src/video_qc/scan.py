@@ -97,6 +97,8 @@ def check_video(
     said = {kind for spec in specs if spec.outcome is not Outcome.PASS
             for kind in SAME_AS.get(spec.name, ())}
     findings = [f for f in findings if f.kind not in said]
+    if info.duration is None:  # or the player would think that it is 0 seconds long
+        info = replace(info, duration=measured.length)
     return Report(info, tuple(findings), assignment, tuple(specs), measured)
 
 
@@ -122,4 +124,5 @@ def scan(
         *(_on_a_frame(finding, info.frame_rate) for finding in
           (*check_sides(sound), *check_silence(sound), *check_loudness(sound)))]
     bars = None if picture.edges is None else tuple(bars_on(picture.edges, info))
-    return findings, Measured(bars, sound.average, sound.highest)
+    return findings, Measured(
+        bars, sound.average, sound.highest, max(picture.length, sound.duration))

@@ -35,6 +35,7 @@ class Measured:
     bars: tuple[str, ...] | None = None  # where they are. Empty means there are none
     loudness: float | None = None
     peak: float | None = None
+    length: float | None = None  # seconds, for a file that doesn't say
 
 
 @dataclass(frozen=True)

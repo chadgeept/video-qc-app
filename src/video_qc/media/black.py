@@ -32,6 +32,7 @@ class BlackScan:
     # These are found here too, so that the video is only read once.
     edges: Edges | None = None
     fades: tuple[Section, ...] = ()  # short black that the picture fades into and out of
+    length: float = 0.0  # seconds, up to the end of the last frame
 
 
 def scan_for_black(
@@ -79,14 +80,14 @@ def scan_for_black(
             if section.frames <= FLASH_FRAMES
             and is_fade(section, Path(folder, "pictures.gray")))
 
-    fully, mostly, half = (tuple(sections) for sections, _ in found)
-    frame_count = found[0][1]
+    fully, mostly, half = (tuple(sections) for sections, _, _ in found)
+    _, frame_count, length = found[0]
     if frame_count == 0:
         raise MediaError(f"Could not scan {path.name}. It may be damaged.")
-    return BlackScan(frame_count, fully, mostly, half, had_errors, edges, fades)
+    return BlackScan(frame_count, fully, mostly, half, had_errors, edges, fades, length)
 
 
-def _parse(lines) -> tuple[list[Section], int]:
+def _parse(lines) -> tuple[list[Section], int, float]:
     """Read FFmpeg's list, which has a "frame:" line and then its labels."""
     sections = []
     count = 0
@@ -102,11 +103,10 @@ def _parse(lines) -> tuple[list[Section], int]:
         elif line.startswith("lavfi.black_end=") and start:
             sections.append(Section(start[0], count - 1, start[1], time))
             start = None
-    if start:
-        # Still black when the video ended. Add the length of the last frame.
-        end = time + (time - previous)
+    end = time + (time - previous)  # add the length of the last frame
+    if start:  # still black when the video ended
         sections.append(Section(start[0], count, start[1], end))
-    return sections, count
+    return sections, count, end
 
 
 def _seconds(line: str) -> float:
