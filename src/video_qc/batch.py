@@ -20,6 +20,12 @@ VIDEO_ENDINGS = (
 UNEXPECTED = ("Something unexpected went wrong while checking this video. It may be a "
               "kind of file that Video QC can't read yet.")
 
+LOCKED = ("This folder could not be opened, so any videos inside it were not checked. Check "
+          "that you are allowed to open it, then try again.")
+
+# Windows keeps this on every USB drive, and nobody is allowed to open it.
+NOT_FOR_PEOPLE = ("System Volume Information",)
+
 Result = Report | str  # a string says why a video couldn't be checked
 
 
@@ -29,7 +35,8 @@ def find_videos(
     """Find every video in some files and folders, with a name to show for each.
 
     Folders inside folders count too, because class downloads often have one for
-    each student. The name then includes the folder.
+    each student. The name then includes the folder. A folder that can't be opened is in
+    the list too, or the videos in it would seem to be fine.
     """
     places = [Path(place) for place in places]
     # Two classes can both have an "ana.mp4", so say which folder each one is in.
@@ -39,15 +46,22 @@ def find_videos(
         if not place.is_dir():
             found.setdefault(place, place.name)  # chosen by hand, so always try it
             continue
-        for folder, inside, files in os.walk(place):
+        top = place.parent if several else place
+
+        def locked(error: OSError) -> None:
+            path = Path(error.filename)
+            found.setdefault(path, path.relative_to(top).as_posix()
+                             if path != top else path.name)
+
+        for folder, inside, files in os.walk(place, onerror=locked):
             if should_stop():
                 raise Cancelled
             # Names that start with a dot are hidden files, which Macs make a lot of.
-            inside[:] = [name for name in inside if not name.startswith(".")]
+            inside[:] = [name for name in inside if not name.startswith(".")
+                         and name not in NOT_FOR_PEOPLE]
             for name in files:
                 if name.lower().endswith(VIDEO_ENDINGS) and not name.startswith("."):
                     path = Path(folder, name)
-                    top = place.parent if several else place
                     found.setdefault(path, path.relative_to(top).as_posix())
     return sorted(found.items(), key=lambda item: item[1].lower())
 
@@ -64,7 +78,8 @@ def check_one(
     except Cancelled:
         raise
     except MediaError as error:
-        return str(error)
+        # A folder is only in the list if it could not be opened.
+        return LOCKED if Path(path).is_dir() else str(error)
     except Exception as error:
         return explain_unexpected(error)
 

@@ -1,6 +1,7 @@
 """Tests for checking many videos at once."""
 
 import hashlib
+import sys
 from pathlib import Path
 
 import pytest
@@ -57,6 +58,20 @@ def test_files_chosen_by_hand_are_kept_and_never_listed_twice(class_folder):
     names = [name for _, name in find_videos([ana, class_folder, ana, odd])]
     assert names.count("Ana.mp4") == 1
     assert "notes.txt" in names
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows locks folders another way")
+def test_a_folder_that_cannot_be_opened_is_listed_with_the_reason(class_folder):
+    # Left out, it would look the same as a student with no problems.
+    locked = class_folder / "Zoe"
+    locked.chmod(0)
+    try:
+        videos = find_videos([class_folder])
+        reason = check_one(locked)
+    finally:
+        locked.chmod(0o755)
+    assert [name for _, name in videos] == ["Ana.mp4", "ben.mp4", "broken.mp4", "Zoe"]
+    assert "folder could not be opened" in reason
 
 
 def test_looking_for_videos_can_be_stopped(class_folder):
