@@ -27,7 +27,7 @@ there is [a plan](docs/classroom_trial.md) for that.
 ## Download
 
 Get the zip for your computer from the [latest release](../../releases/latest). It's free, and
-there is nothing else to install. The newest version is 0.2.0, and [this is what changed](CHANGELOG.md).
+there is nothing else to install. The newest version is 0.2.1, and [this is what changed](CHANGELOG.md).
 "Help" in the app says which version you have. If you have an older one, delete its folder before
 you unzip the new one.
 
@@ -91,10 +91,11 @@ in about half of them, at random, and nobody knew where until the app was scored
 
 Finding parts that are too quiet was the main weakness.
 
-**Version 0.2.0 is better at finding quiet parts, but still not good enough.** On other videos it found
+**Since version 0.2.0 it is better at finding quiet parts, but still not good enough.** On other videos it found
 17 of 24, where version 0.1.0 found 12. The pass mark was 18, so [it missed by one](experiments/quiet_parts/README.md).
-Small drops in volume are still often missed. Nothing else about the checks has changed, and the whole
-app hasn't been tested again.
+Small drops in volume are still often missed. Version 0.2.1 also notices a picture that ends before the
+sound. Nothing else about the checks has changed since this test, and the whole app hasn't been tested
+again.
 
 **The warnings:** 35 of 91 matched a hidden mistake. The owner then judged the other 56:
 

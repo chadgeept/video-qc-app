@@ -2,7 +2,7 @@
 
 The dates and downloads are on the [releases page](../../releases).
 
-## Unreleased
+## 0.2.1
 
 **Finds more**
 
