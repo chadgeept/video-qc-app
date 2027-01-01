@@ -82,6 +82,7 @@ class MainWindow(QMainWindow):
         self.compare_with: Report | None = None  # while asking for a new version
         self.before: Report | None = None  # what the running check is compared with
         self.ask_about_list = lambda: ask_about_list(self)  # tests answer for it
+        self.closing = False
 
         self.previews = Previews(self)
         self.bar = TopBar(self.go_to_start, self.open_help)
@@ -317,6 +318,8 @@ class MainWindow(QMainWindow):
             self.open_last()
 
     def _succeeded(self, report: Report) -> None:
+        if self.closing:
+            return  # this was on its way when the window closed. Start nothing new
         was = self.last, self.last_before, self.last_was_many
         self.last_was_many = False
         self.last, self.last_before = report, self.before
@@ -475,6 +478,7 @@ class MainWindow(QMainWindow):
         if not self._list_can_go():
             event.ignore()
             return
+        self.closing = True
         for worker in (self.worker, self.many):
             if worker is not None:
                 worker.stop()

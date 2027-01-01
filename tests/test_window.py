@@ -959,3 +959,13 @@ def test_a_video_that_does_not_say_how_long_it_is(window, tmp_path):
     wait_for_result(window)
     assert window.last.info.duration == pytest.approx(4, abs=0.1)
     assert window.review.time.text().endswith("of 0:04")
+
+
+def test_closing_just_as_a_check_ends_starts_nothing_new(window, tmp_path):
+    window.check(make_clip(tmp_path / "clip.mp4"))
+    window.worker.wait()  # it has finished, but the window hasn't been told yet
+    window.close()
+    looked = []
+    window.previews.open = lambda path: looked.append(path)
+    QApplication.processEvents()
+    assert not looked  # a program that ends while this is running crashes
