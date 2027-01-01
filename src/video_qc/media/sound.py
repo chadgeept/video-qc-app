@@ -49,6 +49,7 @@ class SoundScan:
     has_track: bool = True
     surround: bool = False  # more than left and right, so the sides are not compared
     had_errors: bool = False  # FFmpeg had trouble reading the sound
+    ends: float | None = None  # seconds, where the track itself stops
 
     def section(self, start: float, end: float) -> Section:
         rate = self.frame_rate or 0
@@ -66,7 +67,13 @@ def scan_for_sound(
 
     # One rate for every video, or the readings below would drift out of time. The rest
     # is for sound that starts late.
-    filters = [f"aresample={RATE}:async=1:first_pts=0"]
+    filters = [
+        f"aresample={RATE}:async=1:first_pts=0",
+        # Label every block, so that the last one shows where the sound ends.
+        "ametadata=mode=add:key=video_qc:value=1",
+        "ametadata=mode=print:file=blocks.txt",
+        "ametadata=mode=delete",
+    ]
     if info.duration:
         filters.append(f"apad=whole_dur={info.duration}")  # or stop early
     filters += _listen(SILENT, "silent.txt")
@@ -102,12 +109,13 @@ def scan_for_sound(
     arguments = ["-map", "0:a:0", "-af", ",".join(filters)]
     try:
         with analyse(info.path, arguments, progress, should_stop) as (folder, errors):
-            (silent, quiet, not_loud, loudness, average, highest, peaks, left, right) = (
+            (silent, quiet, not_loud, loudness, average, highest, peaks, left, right,
+             blocks) = (
                 # FFmpeg only makes a list if it has something to put in it.
                 file.read_text(encoding="utf-8") if file.exists() else ""
                 for file in (folder / f"{name}.txt" for name in (
                     "silent", "quiet", "not_loud", "loudness", "average", "highest",
-                    "peaks", "left", "right"))
+                    "peaks", "left", "right", "blocks"))
             )
     except MediaError:
         # The picture can still be checked, so report this and carry on.
@@ -135,7 +143,19 @@ def scan_for_sound(
         peaks=_readings(peaks),
         surround=info.audio[0].channels > 2,
         had_errors=errors,
+        ends=_end(blocks, duration),
     )
+
+
+def _end(blocks: str, duration: float) -> float | None:
+    """Where the last block of sound ends. Lines look like "frame:3 pts:3072 ..."."""
+    starts = [int(line.partition("pts:")[2].split()[0]) / RATE
+              for line in blocks.splitlines() if line.startswith("frame:")]
+    if not starts:
+        return None
+    # The last block is as long as the one before it, or a little shorter.
+    length = starts[-1] - starts[-2] if len(starts) > 1 else 0.0
+    return min(starts[-1] + length, duration)
 
 
 def _listen(level: int, file: str, each_side: bool = False) -> list[str]:

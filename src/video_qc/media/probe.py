@@ -38,6 +38,8 @@ class MediaInfo:
     audio: tuple[AudioInfo, ...]
     sideways: bool = False  # stored on its side, as phones do
     pixel_shape: Fraction = Fraction(1)  # some old formats have pixels that aren't square
+    picture_start: float = 0.0  # seconds. The sound can start first
+    picture_ends: float | None = None  # seconds, for the kinds of file that really say
 
     @property
     def shape(self) -> float:
@@ -102,7 +104,13 @@ def _parse(path: Path, data: dict) -> MediaInfo:
         width, height, pixel_shape = height, width, 1 / pixel_shape
 
     frame_rate, may_be_variable = _frame_rate(video)
-    duration = data.get("format", {}).get("duration") or video.get("duration")
+    container = data.get("format", {})
+    duration = container.get("duration") or video.get("duration")
+    picture_start = max(_seconds(video.get("start_time"))
+                        - _seconds(container.get("start_time")), 0.0)
+    # Only MP4 and MOV files store how long the last frame stays. For some other kinds,
+    # ffprobe gives a guess.
+    says = "mov" in container.get("format_name", "") and video.get("duration")
 
     return MediaInfo(
         path=path,
@@ -123,7 +131,14 @@ def _parse(path: Path, data: dict) -> MediaInfo:
         ),
         sideways=sideways,
         pixel_shape=pixel_shape,
+        picture_start=picture_start,
+        picture_ends=picture_start + _seconds(video["duration"]) if says else None,
     )
+
+
+def _seconds(text: str | None) -> float:
+    """Turn "1.400000" into a number. A time that is missing counts as 0."""
+    return float(text) if text else 0.0
 
 
 def _rotation(video: dict) -> int:

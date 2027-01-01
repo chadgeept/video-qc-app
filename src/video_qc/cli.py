@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from video_qc.checks import bars, black, loudness, sides, silence
+from video_qc.checks import bars, black, ending, loudness, sides, silence
 from video_qc.core.findings import Outcome, overall
 from video_qc.core.specs import ExpectedSpecs, compare_specs
 from video_qc.core.units import parse_frame_rate, parse_resolution, parse_sample_rate
@@ -46,7 +46,8 @@ def _check(options: argparse.Namespace) -> int:
     if options.scan:
         print("\nScanning every frame. This can take a while...", flush=True)
         findings, _ = scan(info)
-        for name in (black.NAME, bars.NAME, sides.NAME, silence.NAME, loudness.NAME):
+        for name in (black.NAME, bars.NAME, ending.NAME, sides.NAME, silence.NAME,
+                     loudness.NAME):
             found = [finding for finding in findings if finding.check == name]
             checked.append(name.lower())
             print(f"\n{format_findings(name, found, info)}")

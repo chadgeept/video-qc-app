@@ -10,7 +10,7 @@ from video_qc.checks import loudness, sides, silence
 from video_qc.core.assignment import Assignment
 from video_qc.core.findings import Finding, Outcome, Section
 from video_qc.core.specs import (
-    Measured, SpecResult, format_length_range, format_loudness_range,
+    Measured, SpecResult, format_length_range, format_loudness_range, format_uneven_end,
 )
 from video_qc.core.timecode import timecode
 from video_qc.core.units import (
@@ -33,7 +33,7 @@ LEVELS = {
 # These are hardly ever on purpose.
 MISTAKES = {
     "gap", "covered_gap", "all_black", "all_silent",
-    "only_left", "only_right", "all_left", "all_right",
+    "only_left", "only_right", "all_left", "all_right", "picture_ends_early",
 }
 
 # A film can be loud or quiet in dozens of places. From this many, they share one card,
@@ -157,13 +157,17 @@ def describe(finding: Finding, info: MediaInfo,
     group = SOUND if finding.check in (loudness.NAME, sides.NAME, silence.NAME) else PICTURE
     length = _length(section) if section else ""
     when = f"for {length}" if len(findings) == 1 else f"in {len(findings)} places"
-    title, why, how = _words(finding.kind, length, when)
+    title, why, how = _words(
+        finding.kind, length, when, *map(clock, (section.start, section.end) if section else ()))
     black = "black" in finding.kind or finding.kind == "gap"
+    caption = "The picture is black here" if black else ""
+    if finding.kind == "picture_ends_early":
+        caption = "The picture has ended here"
     return Card(
         level(finding), group, title, why, how,
         places=tuple(found.section.start for found in findings if found.section),
         timecode=_timecode(section, info) if section and len(findings) == 1 else "",
-        caption="The picture is black here" if black else "",
+        caption=caption,
         findings=findings,
     )
 
@@ -218,10 +222,12 @@ def _to_do(fix: int, check: int) -> str:
                         ((fix, "fix"), (check, "check")) if number)
 
 
-def _words(kind: str, length: str, when: str) -> tuple[str, str, str]:
+def _words(kind: str, length: str, when: str,
+           start: str = "", end: str = "") -> tuple[str, str, str]:
     """The title, why it matters and what to do.
 
-    when is "for 2 seconds", or "in 5 places" when several share a card.
+    when is "for 2 seconds", or "in 5 places" when several share a card. start and end are
+    times, like "0:08".
     """
     if kind.startswith(("only_", "all_")) and kind.endswith(("left", "right")):
         side = kind.partition("_")[2]
@@ -309,6 +315,13 @@ def _words(kind: str, length: str, when: str) -> tuple[str, str, str]:
             f"The picture fades to black for {length}, then fades back in. This is "
             "usually on purpose, so it is only here to let you know.",
             "If you didn't add a fade, take it off in your editor.",
+        ),
+        "picture_ends_early": (
+            "The picture ends before the sound",
+            f"The picture ends at {start}, but the sound track goes on until {end}. After "
+            "the picture ends, people may see a black screen or a picture that is stuck.",
+            "In your editor, go to the end of your timeline. Cut off any sound that is left "
+            "over, or add the clip that is missing. Then export again.",
         ),
         "unreadable_part": (
             "Part of the picture can't be read",
@@ -488,7 +501,8 @@ def details(info: MediaInfo, measured: Measured = Measured()) -> list[tuple[str,
         ("Picture shape", format_shape(info.shape)),
         *bars,
         ("Frame rate", rate),
-        ("Length", "Unknown" if info.duration is None else clock(info.duration)),
+        ("Length", format_uneven_end(*measured.uneven_end) if measured.uneven_end
+         else "Unknown" if info.duration is None else clock(info.duration)),
         ("Sound", _sound(info)),
         *(() if measured.loudness is None else (
             ("Loudness", format_loudness(measured.loudness)),)),

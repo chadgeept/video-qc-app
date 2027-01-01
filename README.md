@@ -58,6 +58,7 @@ page or got it from your teacher. School computers may block it, so ask your IT 
 | Black flashes | A gap of a few frames between two clips |
 | Black screens and black bars | Bars that don't match, or black on all four sides |
 | Missing sound | Silence in the middle, a silent track or no track |
+| A picture that ends too soon | 8 seconds of picture under 20 seconds of sound |
 | Sound on one side | A microphone recorded only to the left or right |
 | Loudness | Parts much louder or quieter than the rest, or as loud as a file can hold |
 | Your assignment | Length, picture size, frame rate and more, if a teacher sets them |
@@ -255,6 +256,8 @@ A second or more of sound from only the left or right side is also marked "REVIE
 is sound that is much louder on one side for ten seconds or more. If the other side has a
 faint hiss, a part under about 3 seconds can be missed. Surround sound gets a "note" that says
 its sides weren't compared.
+
+A picture that ends a second or more before the sound is marked "REVIEW".
 
 Black bars are only a "note" if they match, because many films have them on purpose. Bars
 that don't match, or black on all four sides, are marked "REVIEW".

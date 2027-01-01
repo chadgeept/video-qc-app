@@ -45,6 +45,8 @@ def test_one_of_two_is_not_called_fixed():
     ("gap", "covered_gap"),
     ("gap", "all_black"),
     ("long_black", "unreadable_part"),
+    ("silent_at_end", "picture_ends_early"),  # left out, because the cause is the same
+    ("picture_ends_early", "unreadable_sound"),
 ])
 def test_a_problem_that_may_be_hidden_is_not_fixed(before, after):
     assert fixed_kinds([before], [after]) == []

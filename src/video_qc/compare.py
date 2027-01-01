@@ -44,6 +44,8 @@ def fixed(before: Report, after: Report) -> list[Problem]:
     left = {finding.kind for finding in (*after.to_review, *after.dismissed)}
     # The check leaves these out when the assignment already says the same.
     said = {kind for name in unmet for kind in SAME_AS.get(name, ())}
+    if "picture_ends_early" in left:
+        left.add("silent_at_end")  # the check leaves this out, as it has the same cause
     # This is only a note, but it means that the two sides weren't compared.
     left |= {"surround"} & {finding.kind for finding in after.findings}
     return [

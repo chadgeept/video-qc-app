@@ -33,6 +33,7 @@ class BlackScan:
     edges: Edges | None = None
     fades: tuple[Section, ...] = ()  # short black that the picture fades into and out of
     length: float = 0.0  # seconds, up to the end of the last frame
+    longest_frame: float = 0.0  # seconds that one frame stayed, not counting the last
 
 
 def scan_for_black(
@@ -80,23 +81,25 @@ def scan_for_black(
             if section.frames <= FLASH_FRAMES
             and is_fade(section, Path(folder, "pictures.gray")))
 
-    fully, mostly, half = (tuple(sections) for sections, _, _ in found)
-    _, frame_count, length = found[0]
+    fully, mostly, half = (tuple(sections) for sections, *_ in found)
+    _, frame_count, length, longest = found[0]
     if frame_count == 0:
         raise MediaError(f"Could not scan {path.name}. It may be damaged.")
-    return BlackScan(frame_count, fully, mostly, half, had_errors, edges, fades, length)
+    return BlackScan(frame_count, fully, mostly, half, had_errors, edges, fades, length,
+                     longest)
 
 
-def _parse(lines) -> tuple[list[Section], int, float]:
+def _parse(lines) -> tuple[list[Section], int, float, float]:
     """Read FFmpeg's list, which has a "frame:" line and then its labels."""
     sections = []
     count = 0
-    time = previous = 0.0
+    time = previous = longest = 0.0
     start = None  # (frame number, seconds) of the black section we are in
     for line in lines:
         line = line.strip()
         if line.startswith("frame:"):
             previous, time = time, _seconds(line)
+            longest = max(longest, time - previous)
             count += 1
         elif line.startswith("lavfi.black_start="):
             start = (count - 1, time)
@@ -106,7 +109,7 @@ def _parse(lines) -> tuple[list[Section], int, float]:
     end = time + (time - previous)  # add the length of the last frame
     if start:  # still black when the video ended
         sections.append(Section(start[0], count, start[1], end))
-    return sections, count, end
+    return sections, count, end, longest
 
 
 def _seconds(line: str) -> float:

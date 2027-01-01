@@ -2,6 +2,25 @@
 
 The dates and downloads are on the [releases page](../../releases).
 
+## Unreleased
+
+**Finds more**
+
+- **A picture that ends before the sound.** It says when the picture stops and when the sound stops.
+  Before, 8 seconds of picture under 20 seconds of sound "matched" an assignment that asked for 0:20.
+  Now the length of a video like that is never called a match.
+
+**Safer**
+
+- **A student's folder that can't be opened is listed,** with the reason. Before, it was left out of the
+  list and the report.
+
+**Fixed**
+
+- A recording that doesn't store its length, as many web browsers make, showed "of 0:00", and every
+  marker sat at the left.
+- Closing the window in the same moment that a check ended could crash the app on its way out.
+
 ## 0.2.0
 
 **Finds more**

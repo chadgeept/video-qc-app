@@ -833,6 +833,34 @@ mark set first.
 **How AI was used:** Claude Fable reviewed and wrote the fixes while the owner was away, without pushing
 or publishing anything. The owner decides what is released.
 
+## 2027-01-01: A picture that ends before the sound
+
+An audit by Claude found that 8 seconds of picture under 20 seconds of sound passed, and even matched an
+assignment that asked for 0:20. Telling a teacher that something matches when it doesn't is the worst
+mistake this app can make.
+
+- **It is reported from one second.** The two never end at exactly the same moment, because sound is saved
+  in blocks that don't line up with the frames. In 20 finished videos (two open films, one download and 17
+  that come with macOS), the sound ran on for up to 0.03 seconds. In 12 test exports, the most was 0.12. One
+  second is well clear of both, is what an assignment's length already allows, and is the least that times
+  like "0:08" can show.
+- **It says "Fix this",** because it is hardly ever on purpose.
+- **The length of such a video is never a match.** It has two lengths, so the app shows both. If neither
+  fits, the length doesn't match. If one does, the length "could not be confirmed".
+- **The last frame can stay for a while.** Screen recordings only add a frame when something moves. MP4 and
+  MOV files store how long the last frame stays, and the app goes by that. Other files don't, so there it
+  could be as long as the longest frame before it.
+- **Sound that ends first was already reported,** as silence at the end. Silence that comes only from
+  the picture ending early isn't listed as a second problem.
+
+**Known limits:** only the first sound track is compared, like the other sound checks. An MP4 whose last frame
+is stored as lasting for many seconds isn't reported, because it looks the same as a screen recording. The
+20 videos aren't student work, and some are versions of the same clip, so watch for wrong warnings in the
+classroom trial.
+
+Claude found both problems, chose the limit and the words, and wrote the code and tests. The owner decides
+whether they are released.
+
 ## Roadmap
 
 1. Spec reading and comparison (done)

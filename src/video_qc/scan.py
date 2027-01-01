@@ -7,9 +7,10 @@ from pathlib import Path
 
 from video_qc.checks.bars import bars_on, check_bars
 from video_qc.checks.black import check_black
+from video_qc.checks.ending import check_ending
 from video_qc.checks.loudness import check_loudness
 from video_qc.checks.sides import check_sides
-from video_qc.checks.silence import check_silence
+from video_qc.checks.silence import LONG, check_silence
 from video_qc.core.assignment import Assignment
 from video_qc.core.findings import Finding, Outcome
 from video_qc.core.specs import Measured, SpecResult, compare_specs
@@ -119,10 +120,20 @@ def scan(
     sound = scan_for_sound(info, part(0, SOUND_SHARE), should_stop)
     picture = scan_for_black(
         info.path, part(SOUND_SHARE, 1 - SOUND_SHARE), should_stop)
+    ending = check_ending(picture, sound, info)
     findings = [
-        *check_black(picture), *check_bars(picture.edges, info),
+        *check_black(picture), *check_bars(picture.edges, info), *ending,
         *(_on_a_frame(finding, info.frame_rate) for finding in
-          (*check_sides(sound), *check_silence(sound), *check_loudness(sound)))]
+          (*check_sides(sound), *_not_said(check_silence(sound), ending),
+           *check_loudness(sound)))]
     bars = None if picture.edges is None else tuple(bars_on(picture.edges, info))
     return findings, Measured(
-        bars, sound.average, sound.highest, max(picture.length, sound.duration))
+        bars, sound.average, sound.highest, max(picture.length, sound.duration),
+        next(((f.section.start, f.section.end) for f in ending), None))
+
+
+def _not_said(silences: list[Finding], ending: list[Finding]) -> list[Finding]:
+    """Leave out silence at the end if it only seems long because the picture ended first."""
+    return [f for f in silences if not (
+        f.kind == "silent_at_end" and ending
+        and ending[0].section.start - f.section.start < LONG)]

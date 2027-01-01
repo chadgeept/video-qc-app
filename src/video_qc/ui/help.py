@@ -21,7 +21,8 @@ ANSWERS = [
      "print or share."),
     ("What does it look for?",
      "Black flashes and black screens, black bars that look like a mistake, and sound "
-     "that is missing, stronger on one side, or much louder or quieter than the rest."),
+     "that is missing, stronger on one side, much louder or quieter than the rest, or that "
+     "goes on after the picture ends."),
     ("What if a problem is there on purpose?",
      "Open it and choose \"Dismiss, it's fine\". It stops counting, and moves to the end "
      "of the list in case you change your mind. The app forgets it when you close it or "

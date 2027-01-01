@@ -36,6 +36,8 @@ class Measured:
     loudness: float | None = None
     peak: float | None = None
     length: float | None = None  # seconds, for a file that doesn't say
+    # Where the picture and the sound end, but only if the picture ends too soon.
+    uneven_end: tuple[float, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -63,7 +65,8 @@ def compare_specs(info: MediaInfo, expected: ExpectedSpecs,
     if expected.sample_rate is not None:
         results.append(_sample_rate(info, expected.sample_rate))
     if expected.shortest is not None or expected.longest is not None:
-        results.append(_length(info, expected.shortest, expected.longest))
+        results.append(_length(
+            info, expected.shortest, expected.longest, measured.uneven_end))
     if expected.needs_sound:
         results.append(_sound(info))
     if info.audio or not expected.needs_sound:  # no sound only needs saying once
@@ -146,20 +149,29 @@ def _sample_rate(info: MediaInfo, expected: int) -> SpecResult:
     )
 
 
-def _length(info: MediaInfo, shortest: int | None, longest: int | None) -> SpecResult:
+def _length(info: MediaInfo, shortest: int | None, longest: int | None,
+            uneven_end: tuple[float, float] | None) -> SpecResult:
     """Less than a second over or under is fine.
 
     Exports often run a few frames past the length an editor shows, and nobody
     should be told that 1:00 is longer than 1:00.
+
+    If the picture ends before the sound, the video has two lengths. Neither one can show
+    that it matches, but it doesn't match if both are wrong.
     """
+    def fits(length: float) -> bool:
+        return ((shortest is None or length > shortest - 1)
+                and (longest is None or length < longest + 1))
+
     expected = format_length_range(shortest, longest)
+    if uneven_end:
+        return SpecResult(
+            "Length", Outcome.REVIEW if any(map(fits, uneven_end)) else Outcome.FAIL,
+            expected, format_uneven_end(*uneven_end))
     if info.duration is None:
         return SpecResult("Length", Outcome.REVIEW, expected, "unknown")
-    long_enough = shortest is None or info.duration > shortest - 1
-    short_enough = longest is None or info.duration < longest + 1
     return SpecResult(
-        "Length", _met(long_enough and short_enough), expected, clock(info.duration)
-    )
+        "Length", _met(fits(info.duration)), expected, clock(info.duration))
 
 
 def _sound(info: MediaInfo) -> SpecResult:
@@ -170,6 +182,10 @@ def _sound(info: MediaInfo) -> SpecResult:
 
 def format_loudness_range(low: float, high: float) -> str:
     return f"{low:g} to {format_loudness(high)}"
+
+
+def format_uneven_end(picture: float, sound: float) -> str:
+    return f"{clock(picture)} of picture and {clock(sound)} of sound"
 
 
 def format_length_range(shortest: int | None, longest: int | None) -> str:
