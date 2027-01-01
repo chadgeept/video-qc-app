@@ -17,6 +17,10 @@ NAME = "Ending"
 # that, and is the least that the times on screen can show.
 NOTICEABLE = 1.0  # seconds
 
+# For the same reason, 8 seconds of sound can seem to end at 7.98. Times are shown without
+# their fraction, so that would say 0:07. The picture ends on a frame, so it doesn't need this.
+JUST_SHORT = 0.05  # seconds
+
 
 def check_ending(picture: BlackScan, sound: SoundScan, info: MediaInfo) -> list[Finding]:
     if sound.ends is None:  # no sound, or none that could be read
@@ -33,6 +37,12 @@ def check_ending(picture: BlackScan, sound: SoundScan, info: MediaInfo) -> list[
     if sound.ends - ends < allowed:
         return []
     # Files round their times, and 7.9999 seconds must not be shown as 0:07.
-    place = sound.section(round(ends, 2), round(sound.ends, 2))
+    place = sound.section(round(ends, 2), _whole_if_close(sound.ends))
     return [Finding(NAME, "picture_ends_early", Outcome.REVIEW,
                     "the picture ends before the sound", place)]
+
+
+def _whole_if_close(seconds: float) -> float:
+    """Turn 7.98 into 8.0, but leave 7.9 alone."""
+    whole = round(seconds)
+    return float(whole) if 0 <= whole - seconds <= JUST_SHORT else round(seconds, 2)

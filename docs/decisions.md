@@ -853,6 +853,11 @@ mistake this app can make.
 - **Sound that ends first was already reported,** as silence at the end. Silence that comes only from
   the picture ending early isn't listed as a second problem.
 
+- **Sound that stops up to 0.05 seconds short of a whole second is shown as that second.** The Windows test
+  with FFmpeg 7.1.1 found that 8 seconds of sound could seem to end at 7.98, which was shown as 0:07.
+  This is done once, where the times are made, so the message, the length and the list always agree.
+  Times everywhere else are still cut off and not rounded, or a problem could be shown later than it starts.
+
 **Known limits:** only the first sound track is compared, like the other sound checks. An MP4 whose last frame
 is stored as lasting for many seconds isn't reported, because it looks the same as a screen recording. The
 20 videos aren't student work, and some are versions of the same clip, so watch for wrong warnings in the
